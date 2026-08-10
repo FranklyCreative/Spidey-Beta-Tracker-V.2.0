@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRACKER.EXE — ONE UI 9 BETA // SM-S948B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#070A14; --panel:#0C1122; --line:#26304F; --line-bright:#3D4A78;
+  --red:#FF3B4E; --red-dim:#7E1F2C; --cyan:#59E3FF; --paper:#E9E6DC;
+  --mute:#7C86A3; --ok:#3FD68C; --amber:#F2B441;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--ink);color:var(--paper);font-family:'VT323',monospace;font-size:19px;line-height:1.35}
+body{min-height:100vh}
+::selection{background:var(--red);color:#fff}
+
+/* CRT scanlines over everything */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:99;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);}
+@media (prefers-reduced-motion: no-preference){
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:98;opacity:.04;
+    background:radial-gradient(ellipse at center, transparent 55%, #000 130%);}
+}
+
+/* ------- retro window chrome ------- */
+.win{max-width:1240px;margin:18px auto;border:2px solid var(--line-bright);background:var(--panel);border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.65), 0 0 0 1px rgba(89,227,255,.05), 0 0 46px rgba(255,59,78,.07)}
+.titlebar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:linear-gradient(180deg,#1A2340,#121A31);border-bottom:2px solid var(--line-bright);flex-wrap:wrap}
+.titlebar .px-icon{width:18px;height:18px;image-rendering:pixelated;flex:none}
+.titlebar h1{font-family:'Press Start 2P',monospace;font-size:.62rem;letter-spacing:.06em;color:var(--paper)}
+.titlebar h1 span{color:var(--red)}
+.titlebar .sub{font-size:1rem;color:var(--mute)}
+.titlebar .spacer{flex:1}
+.btn{font-family:'Press Start 2P',monospace;font-size:.52rem;color:#fff;background:var(--red-dim);border:2px solid var(--red);padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:.15s;box-shadow:3px 3px 0 #000}
+.btn:hover{background:var(--red);box-shadow:3px 3px 0 #000, 0 0 22px rgba(255,59,78,.55)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.ghost{background:transparent;border-color:var(--line-bright);color:var(--mute)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan);background:transparent}
+
+/* ------- alert / voice bar ------- */
+.voicebar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:2px solid var(--line);background:#0A0F1F;font-size:1.05rem;min-height:42px}
+.voicebar .spk{color:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.voicebar b{color:var(--red)}
+.voicebar .cursor{display:inline-block;width:9px;height:16px;background:var(--paper);margin-left:2px;animation:blink .7s steps(2) infinite;vertical-align:-2px}
+
+/* ------- layout ------- */
+main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+.left{border-right:2px solid var(--line)}
+@media(max-width:960px){.left{border-right:none;border-bottom:2px solid var(--line)}}
+.sect-head{display:flex;align-items:baseline;gap:10px;padding:9px 14px;border-bottom:2px solid var(--line);background:#0A0F1F}
+.sect-head h2{font-family:'Press Start 2P',monospace;font-size:.55rem;letter-spacing:.08em;color:var(--cyan)}
+.sect-head small{font-size:.95rem;color:var(--mute);margin-left:auto;text-align:right}
+
+/* ------- map ------- */
+.map-wrap{position:relative;background:#000}
+#map{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:crosshair}
+.zoom-ctl{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.zoom-ctl button{font-family:'Press Start 2P',monospace;font-size:.42rem;padding:7px 8px;background:#0A0F1Fdd;border:2px solid var(--line-bright);color:var(--mute);cursor:pointer;text-align:left}
+.zoom-ctl button.on{border-color:var(--red);color:var(--red)}
+.zoom-ctl button:hover{color:var(--paper)}
+.zoom-ctl button:focus-visible{outline:2px solid var(--cyan)}
+.map-tag{position:absolute;right:10px;top:10px;font-family:'Press Start 2P',monospace;font-size:.42rem;color:var(--mute);background:#0A0F1Fdd;border:2px solid var(--line);padding:6px 8px;z-index:5}
+.map-tag b{color:var(--paper)}
+.returns{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:#000e;z-index:6;text-align:center;padding:20px}
+.returns.show{display:flex}
+.returns h3{font-family:'Press Start 2P',monospace;font-size:clamp(.7rem,2.4vw,1.15rem);color:var(--paper);line-height:2}
+.returns h3 span{color:var(--red)}
+.returns p{color:var(--mute);font-size:1.05rem}
+
+/* ------- readout ------- */
+.readout{padding:12px 14px;border-top:2px solid var(--line);font-size:1.02rem}
+.readout h3{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--paper);display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.8}
+.pill{font-family:'VT323',monospace;font-size:.9rem;letter-spacing:.06em;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.pill-shipped{color:var(--ok)}
+.pill-current{color:var(--red)}
+.pill-window{color:var(--red);animation:blink 1s steps(2) infinite}
+.pill-predict{color:var(--cyan)}
+.pill-rumour{color:var(--amber)}
+.pill-mine{color:var(--ok);background:rgba(63,214,140,.12)}
+.ro-grid{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin-top:9px}
+.ro-grid dt{color:var(--mute)}
+.ro-grid dd{color:#C9D0E6;word-break:break-all}
+.ro-grid dd.hero{color:var(--red)}
+.ro-notes{margin-top:8px;color:#A9B2CC;font-size:.98rem;line-height:1.45}
+.mine-btn{margin-top:10px;font-family:'VT323',monospace;font-size:.95rem;background:none;border:2px solid var(--line-bright);color:var(--mute);padding:4px 12px;cursor:pointer}
+.mine-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.mine-btn.active{border-color:var(--ok);color:var(--ok);pointer-events:none}
+.mine-btn:focus-visible{outline:2px solid var(--cyan)}
+
+/* ------- timeline ------- */
+.timeline{padding:14px}
+.epoch{font-family:'Press Start 2P',monospace;font-size:.48rem;letter-spacing:.1em;color:var(--mute);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+.epoch::after{content:'';flex:1;height:2px;background:var(--line)}
+.epoch:first-child{margin-top:0}
+.epoch.now{color:var(--red)}.epoch.future{color:var(--cyan)}
+.release{display:block;width:100%;text-align:left;color:inherit;font:inherit;background:#0A0F1F;border:2px solid var(--line);padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .12s, transform .16s, box-shadow .16s;position:relative;border-radius:8px}
+.release:hover{border-color:var(--line-bright);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.release.selected{border-color:var(--red);box-shadow:3px 3px 0 var(--red-dim)}
+.release:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.release.future-r{border-style:dashed}
+.r-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.r-head h3{font-family:'Press Start 2P',monospace;font-size:.55rem;color:var(--paper)}
+.r-name{color:var(--mute);font-size:.95rem}
+.r-head time{font-size:.9rem;color:var(--mute);margin-left:auto}
+.r-fw{margin-top:4px;font-size:1rem;color:#8FA0C9;word-break:break-all}
+.r-fw b{color:#C9D0E6;font-weight:400}
+.r-meta{font-size:.9rem;color:var(--mute)}
+.progress{margin-top:7px;height:8px;border:1px solid var(--line-bright);padding:1px}
+.progress i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--red) 0 4px,transparent 4px 6px)}
+.glitchy{animation:glitchy 5s infinite steps(1)}
+@keyframes glitchy{0%,93%{transform:none;opacity:1}94%{transform:translateX(2px);opacity:.6}95%{transform:translateX(-2px)}96%{transform:none;opacity:1}}
+
+/* ------- log ------- */
+.log{max-height:240px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.log-item{display:flex;gap:10px;padding:6px 14px;border-bottom:1px solid #161D35;font-size:1rem}
+.log-item time{color:var(--mute);flex:none;width:66px}
+.log-item .tag{flex:none;font-size:.82rem;padding:0 6px;border:1px solid currentColor;height:fit-content;margin-top:2px}
+.tag-drop{color:var(--red)}.tag-server{color:var(--cyan)}.tag-intel{color:var(--amber)}.tag-event{color:var(--ok)}
+
+/* ------- retro-modern layer ------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--line);background:linear-gradient(180deg,#0D1428,#0A0F1F)}
+.stat{padding:10px 14px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:none}
+.stat small{font-size:.85rem;color:var(--mute);letter-spacing:.07em;display:block}
+.stat b{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(1.05rem,2.4vw,1.5rem);color:var(--paper);line-height:1.25;font-variant-numeric:tabular-nums}
+.stat b span{color:var(--red)}
+.stat .bar{margin-top:7px;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.stat .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--amber));transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:none}.stat{border-bottom:1px solid var(--line)}}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:16px;flex:none}
+.eq i{width:3px;background:var(--red);animation:eqb .9s ease-in-out infinite;border-radius:2px}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}
+@keyframes eqb{0%,100%{height:4px}50%{height:15px}}
+.coords{position:absolute;left:10px;bottom:10px;font-size:.95rem;color:var(--mute);background:rgba(10,15,31,.8);border:1px solid var(--line);padding:2px 9px;z-index:5;backdrop-filter:blur(5px);border-radius:6px}
+.coords b{color:var(--cyan);font-weight:400}
+#map{filter:saturate(1.14) contrast(1.05)}
+.map-wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 92% at 50% 42%, transparent 58%, rgba(2,4,12,.55) 100%)}
+.zoom-ctl button{border-radius:6px;backdrop-filter:blur(6px);transition:color .15s,border-color .15s,box-shadow .15s}
+.zoom-ctl button.on{box-shadow:0 0 14px rgba(255,59,78,.35)}
+.map-tag{border-radius:6px;backdrop-filter:blur(5px)}
+.log::-webkit-scrollbar{width:8px}
+.log::-webkit-scrollbar-thumb{background:var(--line-bright);border-radius:8px}
+.log::-webkit-scrollbar-track{background:transparent}
+@media (prefers-reduced-motion: reduce){.eq i{animation:none;height:8px}}
+
+.devbar{display:flex;gap:6px;padding:8px 12px;border-bottom:2px solid var(--line);background:#0A0F1F;overflow-x:auto;scrollbar-width:none}
+.devbar::-webkit-scrollbar{display:none}
+.devbar button{font-family:'Press Start 2P',monospace;font-size:.44rem;padding:8px 10px;background:transparent;border:2px solid var(--line);color:var(--mute);cursor:pointer;white-space:nowrap;border-radius:6px;transition:color .15s,border-color .15s,box-shadow .15s}
+.devbar button:hover{color:var(--paper);border-color:var(--line-bright)}
+.devbar button.on{border-color:var(--red);color:var(--red);box-shadow:0 0 12px rgba(255,59,78,.3)}
+.devbar button:focus-visible{outline:2px solid var(--cyan)}
+
+/* ------- boot intro ------- */
+#intro{position:fixed;inset:0;background:#000;z-index:200;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#intro.off{display:none}
+.crt-flash{position:absolute;inset:0;background:#E9E6DC;opacity:0;pointer-events:none;transition:opacity .35s}
+.intro-inner{width:min(680px,92vw);text-align:center;position:relative}
+#introLogo{image-rendering:pixelated;width:108px;height:108px;margin:0 auto 16px;display:block;opacity:0}
+.intro-title{font-family:'Press Start 2P',monospace;font-size:clamp(.85rem,3.4vw,1.5rem);color:var(--paper);letter-spacing:.08em;opacity:0}
+.intro-title span{color:var(--red)}
+.intro-sub{color:var(--mute);font-size:1.08rem;margin-top:10px;opacity:0}
+.fade-in{opacity:1 !important;transition:opacity .45s}
+.tapstart{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--paper);animation:blink 1s steps(2) infinite;margin-top:28px;cursor:pointer}
+.bootlog{margin:20px auto 0;text-align:left;width:min(460px,86vw);font-size:1.05rem;color:#A9B2CC;min-height:186px}
+.bootlog div{display:flex;justify-content:space-between;gap:12px}
+.bootlog .ok{color:var(--ok)}
+.bootlog .warn{color:var(--amber)}
+.bootbar{margin:12px auto 0;width:min(460px,86vw);height:14px;border:2px solid var(--line-bright);padding:2px}
+.bootbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 9px)}
+.sighting{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:#000;text-align:center;padding:20px}
+.sighting.show{display:flex}
+.sighting h2{font-family:'Press Start 2P',monospace;font-size:clamp(.78rem,3.2vw,1.35rem);color:var(--red);animation:blink .45s steps(2) infinite;line-height:1.9}
+.sighting p{color:var(--paper);font-size:1.2rem}
+.skip{position:absolute;right:14px;bottom:12px;font-family:'Press Start 2P',monospace;font-size:.48rem;color:var(--mute);background:#000;border:2px solid var(--line);padding:8px 10px;cursor:pointer;z-index:210}
+.skip:hover{color:var(--paper);border-color:var(--line-bright)}
+@media (prefers-reduced-motion: reduce){.tapstart,.sighting h2{animation:none}}
+
+footer{max-width:1240px;margin:0 auto;padding:0 18px 34px;font-size:.95rem;color:var(--mute);text-align:center;line-height:1.6}
+footer b{color:var(--red)}
+@media (prefers-reduced-motion: reduce){.voicebar .spk,.voicebar .cursor,.pill-window,.glitchy{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="intro" role="dialog" aria-label="Boot sequence">
+  <div class="crt-flash" id="crtFlash"></div>
+  <div class="intro-inner" id="introHome">
+    <canvas id="introLogo" width="9" height="9" aria-hidden="true"></canvas>
+    <div class="intro-title" id="introTitle">TRACKER<span>.EXE</span></div>
+    <div class="intro-sub" id="introSub">friendly neighbourhood firmware surveillance · v0.9.3-beta</div>
+    <div class="tapstart" id="tapStart">— TAP TO BOOT —</div>
+    <div class="bootlog" id="bootLog" style="display:none"></div>
+    <div class="bootbar" id="bootBar" style="display:none"><i id="bootFill"></i></div>
+  </div>
+  <div class="sighting" id="sighting">
+    <h2>&#9888; NEW SIGHTING<br>DETECTED &#9888;</h2>
+    <p>CONTACT: ONE UI 9 BETA 4 — SECTOR 🇬🇧 UK</p>
+  </div>
+  <button class="skip" id="skipBtn" type="button">SKIP &gt;&gt;</button>
+</div>
+
+<div class="win">
+  <div class="titlebar">
+    <canvas class="px-icon" id="pxIcon" width="9" height="9" aria-hidden="true"></canvas>
+    <h1>TRACKER<span>.EXE</span></h1>
+    <span class="sub" id="subLine">ONE UI 9 BETA // SM-S948B // 🇬🇧 UK</span>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="musicBtn">♪ MUSIC: ON</button>
+    <button class="btn ghost" id="rebootBtn">&#8635; INTRO</button>
+    <button class="btn ghost" id="replayBtn">▶ REPLAY POST-CREDITS</button>
+    <a class="btn" id="shareX" href="#" target="_blank" rel="noopener">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      SHARE ON X
+    </a>
+  </div>
+
+  <div class="devbar" id="devbar" role="tablist" aria-label="Device"></div>
+
+  <div class="voicebar" role="status">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="voiceText"></span><span class="cursor" aria-hidden="true"></span>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <main>
+    <section class="left">
+      <div class="sect-head"><h2>SIGHTING MAP</h2><small>tap a pin · or zoom out. keep zooming out.</small></div>
+      <div class="map-wrap">
+        <canvas id="map" width="736" height="520" role="img" aria-label="Pixelated tracker map plotting One UI 9 beta firmware builds from city level out to deep space"></canvas>
+        <div class="zoom-ctl" role="group" aria-label="Zoom level">
+          <button data-stage="0" class="on">LV.0 CITY — SHIPPED</button>
+          <button data-stage="1">LV.1 ORBIT — INBOUND</button>
+          <button data-stage="2">LV.2 ??? — BEYOND</button>
+        </div>
+        <div class="map-tag">DEV <b>S26 ULTRA</b> · OS <b>ANDROID 17</b> · <span id="hudClock">--:--:--</span></div>
+        <div class="coords" id="coords">GRID <b>—:—</b> · LV.0</div>
+        <div class="returns" id="returns">
+          <h3>THE BETA<br><span>WILL RETURN</span></h3>
+          <p>beta 5 window: 10–15 AUG · tap anywhere to dismiss</p>
+        </div>
+      </div>
+      <div class="readout" id="readout"></div>
+
+      <div class="sect-head" style="border-top:2px solid var(--line)"><h2>SIGNAL LOG</h2><small>program history · newest first</small></div>
+      <div class="log" id="log"></div>
+    </section>
+
+    <section>
+      <div class="sect-head"><h2>BUILD TIMELINE</h2><small>past / present / future</small></div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  unofficial fan-built tracker · firmware IDs sourced from public beta rollouts · predicted builds marked, not gospel<br>
+  built by <b>your guy in the chair</b> · not affiliated with Samsung, Sony, Marvel, or any friendly neighbourhood anyone
+</footer>
+
+<script>
+"use strict";
+/* ============ DATA — multi-device One UI 9 tracker (UK) ============ */
+var V95_NOTE = "Update banner asset found inside Galaxy S26 FE firmware, and the first One UI 9.5 build (S958USQU0AZH3) has surfaced for the US S27 Ultra. 9.5 debuts on the S27 in 2027 — everyone else follows. The map zoomed out and it just... kept going.";
+
+function mk(o){
+  var base = {csc:"—", cp:"—", size:"—", patch:"—"};
+  for(var k in o) base[k] = o[k];
+  return base;
+}
+
+var DEVICES = {
+
+s26u: { label:"S26 ULTRA", model:"SM-S948B", chip:"ONE UI 9 BETA",
+ alert:"<b>BETA 5 WINDOW OPEN</b> — Samsung confirmed rollout this week (10–15 Aug). Korea first, then UK &amp; other beta regions.",
+ voice:"TRACKER ONLINE. CONTACT LOCKED: BETA 4 — S948BXXU4BZG4. NEXT INBOUND: BETA 5.",
+ share:"\uD83D\uDD77\uFE0F\uD83D\uDCE1 TRACKER.EXE locked on: One UI 9 BETA 4 (S948BXXU4BZG4) — Galaxy S26 Ultra \uD83C\uDDEC\uD83C\uDDE7\n\nNext contact: BETA 5, window open 10\u201315 Aug. And the map keeps zooming out...\n\n#OneUI9 #OneUI9Beta #GalaxyS26Ultra #Android17",
+ defaultSel:"b4", mine:"b4",
+ stats:[{label:"BETAS SHIPPED",kind:"static",value:"4"},
+        {label:"DAYS ON BETA 4",kind:"days",date:"2026-07-14T10:00:00+01:00"},
+        {label:"BETA 5 WINDOW CLOSES",kind:"countdown",date:"2026-08-15T23:59:59+01:00"},
+        {label:"PROGRESS TO STABLE",kind:"bar",pct:64}],
+ builds:[
+  mk({id:"pre1", epoch:"past", stage:0, name:"FIRST SIGNAL", ver:"Pre-beta", dateLabel:"16 MAR 2026",
+   ap:"…BZC5 (server build)", size:"~2.6 GB", status:"SPOTTED", pill:"pill-shipped", px:[26,96],
+   notes:"First One UI 9 build for SM-S948B spotted on Samsung servers. Development confirmed. The hunt begins."}),
+  mk({id:"pre2", epoch:"past", stage:0, name:"RESIDUE", ver:"Pre-beta", dateLabel:"06 MAY 2026",
+   ap:"S948BXXU2ZZE7", status:"SPOTTED", pill:"pill-shipped", px:[52,72],
+   notes:"Server-side test firmware. The Z in the fourth position from the end = beta build. Program announcement imminent."}),
+  mk({id:"b1", epoch:"past", stage:0, name:"BETA 1", ver:"One UI 9.0 Beta 1", dateLabel:"13 MAY 2026",
+   ap:"S948BXXU2ZZEF", csc:"S948BOXM2ZZEF", cp:"S948BXXU2BZEE", size:"3,618.50 MB", patch:"05 May 2026", status:"SHIPPED", pill:"pill-shipped", px:[84,100],
+   notes:"Program goes live in UK, Germany, US and Korea. Huge first drop: revamped Quick Panel customisation, Notes upgrades, new privacy and accessibility options."}),
+  mk({id:"b2", epoch:"past", stage:0, name:"BETA 2", ver:"One UI 9.0 Beta 2", dateLabel:"26 MAY 2026",
+   ap:"S948BXXU2ZZEQ", size:"1,680 MB", patch:"05 Jun 2026", status:"SHIPPED", pill:"pill-shipped", px:[112,58],
+   notes:"Just 13 days after Beta 1 — rapid cadence. Lock screen, Routines, status bar and bulk message deletion fixes. Program expands to India and Poland."}),
+  mk({id:"b3", epoch:"past", stage:0, name:"BETA 3", ver:"One UI 9.0 Beta 3", dateLabel:"16 JUN 2026",
+   ap:"S948BXXU3ZZF7", csc:"S948BOXM3ZZF7", cp:"S948BXXU2BZF7", size:"1,786 MB", patch:"05 Jun 2026", status:"SHIPPED", pill:"pill-shipped", px:[138,86],
+   notes:"Bootloader ticks to v3. Camera preview crop fixed, 30x zoom focus improved, lock screen widget refresh sorted, third-party camera zoom lag resolved."}),
+  mk({id:"b4", epoch:"present", stage:0, name:"BETA 4", ver:"One UI 9.0 Beta 4", dateLabel:"14 JUL 2026",
+   ap:"S948BXXU4ZZG4", csc:"S948BOXM4ZZG4", cp:"S948BXXU4BZG4", size:"~1.25 GB", patch:"05 Jul 2026", status:"YOU ARE HERE", pill:"pill-current", px:[100,30],
+   notes:"Current UK build. Lock screen clock rotation fix, Privacy Display and Quick Panel stability, nav bar no longer vanishes in games, Live Notification timer fix."}),
+  mk({id:"b5", epoch:"future", stage:1, name:"BETA 5", ver:"One UI 9.0 Beta 5", dateLabel:"10–15 AUG 2026",
+   ap:"S948BXXU5ZZG8 *", csc:"* predicted — ZZG8 certified, ZZGA also spotted internally", size:"TBC", patch:"Aug 2026 (exp.)", status:"WINDOW OPEN", pill:"pill-window", progress:92, px:[118,52],
+   notes:"CONFIRMED for this week by Samsung Beta Ops after a 3-week gap — final quality checks cited. Korea first, then UK. Candidate builds ZZG8 (certified) and ZZGA (internal) both spotted; exact shipping build unverified until the OTA lands."}),
+  mk({id:"stable", epoch:"future", stage:1, name:"STABLE", ver:"One UI 9.0 · official", dateLabel:"LATE AUG–SEP 2026",
+   ap:"Build TBC — first stable firmware already on servers", size:"TBC", status:"PREDICTED", pill:"pill-predict", progress:64, px:[46,96],
+   notes:"One UI 9 shipped on the Z Fold 8 family from 7 Aug. First stable S26 build spotted on Samsung servers. S26 series expected to be first existing lineup to graduate from beta."}),
+  mk({id:"v95", epoch:"future", stage:2, name:"ONE UI 9.5", ver:"Next major — ???", dateLabel:"LATE 2026 BETA?", glitch:true,
+   ap:"[SIGNAL BEYOND LUNAR ORBIT]", status:"RUMOURED", pill:"pill-rumour", progress:12, px:[142,32], notes:V95_NOTE})],
+ logs:[
+  ["06 AUG","INTEL","tag-intel","Samsung Beta Ops confirms Beta 5 next week — apologises for the 3-week gap, cites final quality checks"],
+  ["05 AUG","SERVER","tag-server","One UI 9.5 update banner discovered inside Galaxy S26 FE firmware"],
+  ["07 AUG","EVENT","tag-event","Z Fold 8 family ships with One UI 9 out of the box — stable era begins"],
+  ["28 JUL","SERVER","tag-server","Internal build ZZGA spotted, replacing ZZG4 — ZZG8 certified and tipped as the Beta 5 ship build"],
+  ["22 JUL","EVENT","tag-event","Unpacked London: One UI 9 full experience revealed"],
+  ["14 JUL","DROP","tag-drop","BETA 4 lands — S948BXXU4ZZG4 / OXM4ZZG4 / U4BZG4 · July patch · 1.25 GB"],
+  ["16 JUN","DROP","tag-drop","BETA 3 lands — S948BXXU3ZZF7 · June patch · 1,786 MB"],
+  ["26 MAY","DROP","tag-drop","BETA 2 lands — firmware ZZEQ · June patch · 1,680 MB · India and Poland join"],
+  ["13 MAY","DROP","tag-drop","BETA 1 lands — S948BXXU2ZZEF · 3.6 GB · program live in the UK"],
+  ["06 MAY","SERVER","tag-server","Pre-beta S948BXXU2ZZE7 surfaces on servers"],
+  ["16 MAR","SERVER","tag-server","First One UI 9 contact — build ending BZC5 spotted, ~2.6 GB"]]},
+
+s25u: { label:"S25 ULTRA", model:"SM-S938B", chip:"ONE UI 9 BETA",
+ alert:"<b>BETA PROGRAM IMMINENT</b> — forum sections are live and internal build ZZH4 is in test. Enrollment expected any day, UK tipped for the first wave.",
+ voice:"RETUNING... GRID: GALAXY S25 ULTRA — SM-S938B. INTERNAL CONTACTS DETECTED. BETA 1 IMMINENT.",
+ share:"\uD83D\uDD77\uFE0F\uD83D\uDCE1 TRACKER.EXE — Galaxy S25 Ultra watch \uD83C\uDDEC\uD83C\uDDE7\n\nOne UI 9 internal builds ZZG8 \u2192 ZZH4 in test, beta forums live. BETA 1: any day now.\n\n#OneUI9 #OneUI9Beta #GalaxyS25Ultra #Android17",
+ defaultSel:"su-zzh4", mine:null,
+ stats:[{label:"INTERNAL BUILDS SPOTTED",kind:"static",value:"2"},
+        {label:"DAYS SINCE ZZH4",kind:"days",date:"2026-08-05T10:00:00+01:00"},
+        {label:"BETA 1 ETA",kind:"static",value:"ANY DAY"},
+        {label:"PROGRESS TO STABLE",kind:"bar",pct:38}],
+ builds:[
+  mk({id:"su-85", epoch:"past", stage:0, name:"ONE UI 8.5", ver:"Current stable", dateLabel:"JUL 2026 PATCH",
+   ap:"One UI 8.5 stable (daily driver)", patch:"Jul 2026", status:"SHIPPED", pill:"pill-shipped", px:[40,90],
+   notes:"The S25 Ultra's current public firmware while One UI 9 cooks. Korean units wrapped the July patch rollout right before beta prep began."}),
+  mk({id:"su-zzg8", epoch:"past", stage:0, name:"FIRST CONTACT", ver:"Internal beta", dateLabel:"23 JUL 2026",
+   ap:"…ZZG8 (internal, Play-certified)", cp:"S936BXXUBZZG8 (S25+ sister build)", status:"SPOTTED", pill:"pill-shipped", px:[86,64],
+   notes:"First internal One UI 9 beta spotted within 24 hours of the stable debut on the new foldables. Korean S938NKSUBZZG8 surfaced on servers; a Play Protect-certified sister build confirmed Android 17 running."}),
+  mk({id:"su-zzh4", epoch:"present", stage:0, name:"ZZH4", ver:"Internal beta · latest", dateLabel:"05 AUG 2026",
+   ap:"…ZZH4 (internal)", status:"IN TESTING", pill:"pill-current", px:[110,40],
+   notes:"Latest internal build as of 5 Aug, covering the whole S25 trio. Samsung has created the beta forum sections — enrollment is the only step left."}),
+  mk({id:"su-b1", epoch:"future", stage:1, name:"BETA 1", ver:"One UI 9.0 Beta 1", dateLabel:"ANY DAY NOW",
+   ap:"Build TBC — forum sections already live", status:"IMMINENT", pill:"pill-window", progress:88, px:[118,52],
+   notes:"Trackers report the program launches imminently, with an enrollment guide already published. UK expected in the first wave alongside Korea, mirroring the S26 rollout."}),
+  mk({id:"su-st", epoch:"future", stage:1, name:"STABLE", ver:"One UI 9.0 · official", dateLabel:"AUTUMN 2026",
+   ap:"Build TBC", status:"PREDICTED", pill:"pill-predict", progress:38, px:[46,96],
+   notes:"Second in line after the S26 series, per Samsung's usual order: S26 → S25 → older flagships."}),
+  mk({id:"su-95", epoch:"future", stage:2, name:"ONE UI 9.5", ver:"Next major — ???", dateLabel:"2027", glitch:true,
+   ap:"[SIGNAL BEYOND LUNAR ORBIT]", status:"RUMOURED", pill:"pill-rumour", progress:10, px:[142,32], notes:V95_NOTE})],
+ logs:[
+  ["09 AUG","INTEL","tag-intel","Beta launches soon — enrollment guide published, rollout said to be nearly here"],
+  ["08 AUG","INTEL","tag-intel","Samsung creates an S25 section in its beta forums — the classic pre-launch tell"],
+  ["05 AUG","SERVER","tag-server","ZZH4 — latest internal One UI 9 build for S25, S25+ and S25 Ultra"],
+  ["23 JUL","SERVER","tag-server","First internal beta spotted 24h after the stable debut — ZZG8, Play-certified"],
+  ["JUL","SERVER","tag-server","Korean S938NKSUBZZG8 surfaces on Samsung servers"]]},
+
+f7: { label:"Z FOLD 7", model:"SM-F966B", chip:"ONE UI 9 BETA",
+ alert:"<b>IN THE QUEUE</b> — internal One UI 9 build ZZH4 in testing alongside the S25 series. Beta expected after (or with) the S25 wave.",
+ voice:"RETUNING... GRID: GALAXY Z FOLD 7 — SM-F966B. STATUS: IN THE QUEUE. INTERNAL BUILD ZZH4 IN TEST.",
+ share:"\uD83D\uDD77\uFE0F\uD83D\uDCE1 TRACKER.EXE — Galaxy Z Fold 7 waiting room \uD83C\uDDEC\uD83C\uDDE7\n\nOne UI 9 internal build ZZH4 in test, beta queued behind the S25 wave. Patience, web-heads.\n\n#OneUI9 #GalaxyZFold7 #Android17",
+ defaultSel:"f7-zzh4", mine:null,
+ stats:[{label:"INTERNAL BUILDS SPOTTED",kind:"static",value:"1"},
+        {label:"DAYS SINCE ZZH4",kind:"days",date:"2026-08-05T10:00:00+01:00"},
+        {label:"BETA ETA",kind:"static",value:"AFTER S25"},
+        {label:"PROGRESS TO STABLE",kind:"bar",pct:30}],
+ builds:[
+  mk({id:"f7-85", epoch:"past", stage:0, name:"ONE UI 8.5", ver:"Current stable", dateLabel:"2026 PATCHES",
+   ap:"One UI 8.5 stable (daily driver)", status:"SHIPPED", pill:"pill-shipped", px:[40,90],
+   notes:"The Fold 7's public firmware for now. In the One UI 9 stable order it sits behind the S26 and S25 waves."}),
+  mk({id:"f7-zzh4", epoch:"present", stage:0, name:"ZZH4", ver:"Internal beta · latest", dateLabel:"05 AUG 2026",
+   ap:"…ZZH4 (internal)", status:"IN TESTING", pill:"pill-current", px:[110,40],
+   notes:"Fold 7 and Flip 7 are riding the same internal One UI 9 test train as the S25 series as of 5 Aug."}),
+  mk({id:"f7-beta", epoch:"future", stage:1, name:"BETA", ver:"One UI 9.0 Beta", dateLabel:"AUG–SEP 2026 (EXP.)",
+   ap:"Build TBC", status:"QUEUED", pill:"pill-predict", progress:55, px:[118,52],
+   notes:"Expected to open after (or alongside) the S25 wave — foldables usually trail the S-line by a few weeks."}),
+  mk({id:"f7-st", epoch:"future", stage:1, name:"STABLE", ver:"One UI 9.0 · official", dateLabel:"LATE 2026",
+   ap:"Build TBC", status:"PREDICTED", pill:"pill-predict", progress:25, px:[46,96],
+   notes:"Third wave in the usual rollout order: after the S26 and S25 series."}),
+  mk({id:"f7-95", epoch:"future", stage:2, name:"ONE UI 9.5", ver:"Next major — ???", dateLabel:"2027", glitch:true,
+   ap:"[SIGNAL BEYOND LUNAR ORBIT]", status:"RUMOURED", pill:"pill-rumour", progress:8, px:[142,32], notes:V95_NOTE})],
+ logs:[
+  ["05 AUG","SERVER","tag-server","ZZH4 internal One UI 9 build in test for Z Fold 7 and Z Flip 7"],
+  ["07 AUG","EVENT","tag-event","Fold 8 family ships with One UI 9 — Fold 7 moves up the queue"],
+  ["22 JUL","EVENT","tag-event","Unpacked London: One UI 9 revealed on the next-gen foldables"]]},
+
+f8: { label:"Z FOLD 8", model:"SM-F971B", chip:"ONE UI 9 STABLE",
+ alert:"<b>STABLE ERA</b> — shipped with One UI 9 out of the box. First OTA (~600 MB) already delivered. Next stop on the map: 9.5.",
+ voice:"RETUNING... GRID: GALAXY Z FOLD 8 — SM-F971B. STABLE ONE UI 9 ON BOARD. TRACKING THE ROAD TO 9.5.",
+ share:"\uD83D\uDD77\uFE0F\uD83D\uDCE1 TRACKER.EXE — Galaxy Z Fold 8 \uD83C\uDDEC\uD83C\uDDE7 shipped with stable One UI 9 out of the box, first OTA already in.\n\nNext contact on the map: One UI 9.5.\n\n#OneUI9 #GalaxyZFold8 #Android17",
+ defaultSel:"f8-retail", mine:null,
+ stats:[{label:"SHIPPED WITH",kind:"static",value:"9.0"},
+        {label:"DAYS ON SALE",kind:"days",date:"2026-08-07T09:00:00+01:00"},
+        {label:"ONE UI 9.5 ETA",kind:"static",value:"2027"},
+        {label:"PROGRESS TO 9.5",kind:"bar",pct:8}],
+ builds:[
+  mk({id:"f8-unv", epoch:"past", stage:0, name:"UNPACKED", ver:"Unveiled · London", dateLabel:"22 JUL 2026",
+   ap:"Stable One UI 9.0 preinstalled", status:"EVENT", pill:"pill-shipped", px:[40,90],
+   notes:"Revealed at Unpacked London alongside the Fold 8 Ultra and Flip 8 — the first family to ship stable One UI 9, with the new wide form factor."}),
+  mk({id:"f8-ota1", epoch:"past", stage:0, name:"FIRST OTA", ver:"One UI 9.0 · stability", dateLabel:"31 JUL 2026",
+   ap:"Build TBC — ~600 MB OTA", size:"~600 MB", patch:"Jun 2026", status:"SHIPPED", pill:"pill-shipped", px:[86,64],
+   notes:"First One UI 9-based update, delivered a week before public release. Stability-focused, June 2026 security patches, Seamless Updates supported."}),
+  mk({id:"f8-retail", epoch:"present", stage:0, name:"RETAIL", ver:"On sale · One UI 9 preloaded", dateLabel:"07 AUG 2026",
+   ap:"Stable One UI 9.0 out of the box", status:"LIVE", pill:"pill-current", px:[110,40],
+   notes:"On shelves running stable One UI 9 — Quick Panel customisation, DeX improvements, new Game Booster settings and the AI Assistant Activity dashboard."}),
+  mk({id:"f8-next", epoch:"future", stage:1, name:"NEXT OTA", ver:"Security + tuning", dateLabel:"SEP 2026 (EXP.)",
+   ap:"Build TBC", status:"PREDICTED", pill:"pill-predict", progress:20, px:[118,52],
+   notes:"Early-adopter feedback usually lands as a patch within the first month or two on a new form factor."}),
+  mk({id:"f8-95", epoch:"future", stage:2, name:"ONE UI 9.5", ver:"Next major — ???", dateLabel:"2027 · WITH S27", glitch:true,
+   ap:"S958USQU0AZH3 spotted (US S27 Ultra)", status:"RUMOURED", pill:"pill-rumour", progress:8, px:[142,32], notes:V95_NOTE})],
+ logs:[
+  ["07 AUG","DROP","tag-drop","On sale — stable One UI 9 out of the box"],
+  ["05 AUG","SERVER","tag-server","One UI 9.5 firmware S958USQU0AZH3 spotted for the US S27 Ultra — the next horizon"],
+  ["31 JUL","DROP","tag-drop","First One UI 9 OTA (~600 MB, June patches) ahead of public release"],
+  ["22 JUL","EVENT","tag-event","Unpacked London reveal — first stable One UI 9 devices"]]},
+
+f8u: { label:"FOLD 8 ULTRA", model:"SM-F976B", chip:"ONE UI 9 STABLE",
+ alert:"<b>STABLE ERA</b> — top of the foldable line, One UI 9 out of the box with exclusive Cine LUT colour grading. First OTA delivered.",
+ voice:"RETUNING... GRID: GALAXY Z FOLD 8 ULTRA — SM-F976B. STABLE ONE UI 9 ON BOARD. CINE LUT ARMED.",
+ share:"\uD83D\uDD77\uFE0F\uD83D\uDCE1 TRACKER.EXE — Galaxy Z Fold 8 Ultra \uD83C\uDDEC\uD83C\uDDE7 stable One UI 9 out of the box + exclusive Cine LUT grading.\n\nNext contact on the map: One UI 9.5.\n\n#OneUI9 #GalaxyZFold8Ultra #Android17",
+ defaultSel:"f8u-retail", mine:null,
+ stats:[{label:"SHIPPED WITH",kind:"static",value:"9.0"},
+        {label:"DAYS ON SALE",kind:"days",date:"2026-08-07T09:00:00+01:00"},
+        {label:"ONE UI 9.5 ETA",kind:"static",value:"2027"},
+        {label:"PROGRESS TO 9.5",kind:"bar",pct:8}],
+ builds:[
+  mk({id:"f8u-unv", epoch:"past", stage:0, name:"UNPACKED", ver:"Unveiled · London", dateLabel:"22 JUL 2026",
+   ap:"Stable One UI 9.0 preinstalled", status:"EVENT", pill:"pill-shipped", px:[40,90],
+   notes:"Top of the new foldable line, revealed at Unpacked London. Exclusive Cine LUT cinematic colour grading built into the camera."}),
+  mk({id:"f8u-ota1", epoch:"past", stage:0, name:"FIRST OTA", ver:"One UI 9.0 · stability", dateLabel:"31 JUL 2026",
+   ap:"F976U1UEU1AZGI (US ref — UK B-variant TBC)", size:"~600 MB", patch:"Jun 2026", status:"SHIPPED", pill:"pill-shipped", px:[86,64],
+   notes:"First One UI 9-based update, out a week before public release. Stability-focused with June 2026 patches; US-unlocked build string confirmed on firmware mirrors."}),
+  mk({id:"f8u-retail", epoch:"present", stage:0, name:"RETAIL", ver:"On sale · One UI 9 preloaded", dateLabel:"07 AUG 2026",
+   ap:"Stable One UI 9.0 out of the box", status:"LIVE", pill:"pill-current", px:[110,40],
+   notes:"On shelves with stable One UI 9 — plus the Ultra-only Cine LUT colour grading and tone control for video."}),
+  mk({id:"f8u-next", epoch:"future", stage:1, name:"NEXT OTA", ver:"Security + camera tuning", dateLabel:"SEP 2026 (EXP.)",
+   ap:"Build TBC", status:"PREDICTED", pill:"pill-predict", progress:20, px:[118,52],
+   notes:"Camera tuning passes typically follow an Ultra launch within the first couple of months."}),
+  mk({id:"f8u-95", epoch:"future", stage:2, name:"ONE UI 9.5", ver:"Next major — ???", dateLabel:"2027 · WITH S27", glitch:true,
+   ap:"S958USQU0AZH3 spotted (US S27 Ultra)", status:"RUMOURED", pill:"pill-rumour", progress:8, px:[142,32], notes:V95_NOTE})],
+ logs:[
+  ["07 AUG","DROP","tag-drop","On sale — stable One UI 9 + exclusive Cine LUT grading"],
+  ["05 AUG","SERVER","tag-server","One UI 9.5 firmware S958USQU0AZH3 spotted for the US S27 Ultra"],
+  ["31 JUL","DROP","tag-drop","First One UI 9 OTA — F976U1UEU1AZGI on US unlocked units, ~600 MB"],
+  ["22 JUL","EVENT","tag-event","Unpacked London reveal — first stable One UI 9 devices"]]}
+};
+
+var deviceId = "s26u";
+var builds = DEVICES[deviceId].builds;
+var logEntries = DEVICES[deviceId].logs;
+
+/* ============ STATE ============ */
+var selectedId = "b4";
+var mineId = "b4";
+var stage = 0;               // 0 city, 1 orbit, 2 deep space
+var glitchUntil = 0;
+var replayTimers = [];
+var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============ PIXEL MASK SPRITE (titlebar + intro) ============ */
+function drawMask(c){
+  var M = [
+    "..RRRRR..",
+    ".RRRRRRR.",
+    "RRWWRWWRR",
+    "RRWWRWWRR",
+    "RRRRRRRRR",
+    ".RRRRRRR.",
+    "..RRRRR..",
+    "...RRR...",
+    "....R...."
+  ];
+  M.forEach(function(row,y){ row.split("").forEach(function(ch,x){
+    if(ch===".") return;
+    c.fillStyle = ch==="R" ? "#FF3B4E" : "#E9E6DC";
+    c.fillRect(x,y,1,1);
+  });});
+}
+drawMask(document.getElementById("pxIcon").getContext("2d"));
+drawMask(document.getElementById("introLogo").getContext("2d"));
+
+/* ============ RETRO SFX (WebAudio, needs a tap first) ============ */
+var AC = null;
+function beep(freq, dur, type, vol){
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type||"square"; o.frequency.value = freq;
+    g.gain.value = vol||0.05;
+    o.connect(g); g.connect(AC.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime+(dur||0.09));
+    o.stop(AC.currentTime+(dur||0.09)+0.02);
+  }catch(e){}
+}
+
+/* ============ ARCADE MUSIC (original chiptune loop) ============ */
+var MUSIC = { on:true, timer:null, step:0, nextTime:0 };
+var MUS_BPM = 132, MUS_STEP = 60/MUS_BPM/2; /* 8th notes */
+var musicGain = null, noiseBuf = null;
+
+function mFreq(m){ return 440*Math.pow(2,(m-69)/12); }
+function musInit(){
+  AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+  if(!musicGain){
+    musicGain = AC.createGain(); musicGain.gain.value = 0.9; musicGain.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, Math.floor(AC.sampleRate*0.3), AC.sampleRate);
+    var d = noiseBuf.getChannelData(0);
+    for(var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  }
+}
+function mOsc(type, midi, t, dur, vol){
+  var o=AC.createOscillator(), g=AC.createGain();
+  o.type=type; o.frequency.value=mFreq(midi);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0008, t+dur);
+  o.connect(g); g.connect(musicGain);
+  o.start(t); o.stop(t+dur+0.03);
+}
+function mNoise(t, dur, vol, rate){
+  var s=AC.createBufferSource(), g=AC.createGain();
+  s.buffer=noiseBuf; s.playbackRate.value=rate||1;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0008, t+dur);
+  s.connect(g); g.connect(musicGain);
+  s.start(t); s.stop(t+dur+0.03);
+}
+/* 4-bar loop, 8 steps per bar — Am / F / G / E, original riff */
+var MUS_BASS_ROOTS = [45,45,41,41,43,43,40,40]; /* per half-bar */
+var MUS_LEAD = [
+  69,72,76,72, 69, 0,76,74,
+  65,69,72,69, 65, 0,72,74,
+  67,71,74,71, 67,74,76,74,
+  64,68,71,68, 64,71,72,71];
+function mSchedule(step, t){
+  var inBar = step%8;
+  var root = MUS_BASS_ROOTS[Math.floor(step/4)];
+  mOsc("triangle", (inBar%2? root+12 : root), t, MUS_STEP*0.9, 0.075);
+  var n = MUS_LEAD[step];
+  if(n) mOsc("square", n, t, MUS_STEP*0.85, 0.028);
+  if(n) mOsc("square", n, t+MUS_STEP*0.5, MUS_STEP*0.4, 0.010);
+  if(inBar===0||inBar===4){ var o=AC.createOscillator(),g=AC.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(40,t+0.1);
+    g.gain.setValueAtTime(0.09,t); g.gain.exponentialRampToValueAtTime(0.0008,t+0.12);
+    o.connect(g); g.connect(musicGain); o.start(t); o.stop(t+0.14); }
+  if(inBar===2||inBar===6) mNoise(t, 0.09, 0.035, 1);
+  mNoise(t, 0.03, 0.010, 2.5);
+}
+function musicTick(){
+  if(!AC) return;
+  while(MUSIC.nextTime < AC.currentTime + 0.28){
+    mSchedule(MUSIC.step, MUSIC.nextTime);
+    MUSIC.step = (MUSIC.step+1) % 32;
+    MUSIC.nextTime += MUS_STEP;
+  }
+}
+function startMusic(){
+  try{
+    musInit();
+    if(MUSIC.timer) return;
+    MUSIC.step = 0;
+    MUSIC.nextTime = AC.currentTime + 0.12;
+    MUSIC.timer = setInterval(musicTick, 90);
+  }catch(e){}
+}
+function stopMusic(){
+  if(MUSIC.timer){ clearInterval(MUSIC.timer); MUSIC.timer = null; }
+}
+document.getElementById("musicBtn").addEventListener("click", function(){
+  MUSIC.on = !MUSIC.on;
+  this.textContent = MUSIC.on ? "♪ MUSIC: ON" : "♪ MUSIC: OFF";
+  if(MUSIC.on){ startMusic(); } else { stopMusic(); }
+});
+
+/* ============ MAP RENDERER ============ */
+var cvs = document.getElementById("map");
+var ctx = cvs.getContext("2d");
+var BW = 184, BH = 130;                       // pixel buffer
+var buf = document.createElement("canvas"); buf.width=BW; buf.height=BH;
+var bx = buf.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+/* seeded pseudo-random so the city never changes between frames */
+function sr(n){ var x = Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+
+var stars = [];
+for(var i=0;i<140;i++) stars.push([Math.floor(sr(i)*BW), Math.floor(sr(i+500)*BH), sr(i+900)]);
+
+function drawCity(t){
+  bx.fillStyle="#0B1020"; bx.fillRect(0,0,BW,BH);
+  /* river */
+  bx.fillStyle="#12244A";
+  for(var y=0;y<BH;y++){ var w=18+Math.floor(4*Math.sin(y*0.12)); bx.fillRect(BW-46-Math.floor(y*0.18), y, w, 1); }
+  /* blocks */
+  for(var gx=0; gx<BW; gx+=12){
+    for(var gy=0; gy<BH; gy+=10){
+      var n = sr(gx*7+gy*13);
+      var shade = n<0.12 ? "#16321F" : n<0.5 ? "#151C33" : n<0.85 ? "#1A2340" : "#202A4E";
+      bx.fillStyle=shade; bx.fillRect(gx+1,gy+1,10,8);
+      if(sr(gx*3+gy*17)>0.72){ bx.fillStyle="#2A3660"; bx.fillRect(gx+2+Math.floor(sr(gx+gy)*6), gy+2, 2,2); } /* lit window */
+    }
+  }
+  /* streets */
+  bx.fillStyle="#0E1530";
+  for(var sx2=0; sx2<BW; sx2+=12) bx.fillRect(sx2,0,1,BH);
+  for(var sy2=0; sy2<BH; sy2+=10) bx.fillRect(0,sy2,BW,1);
+  /* avenues */
+  bx.fillStyle="#25305A"; bx.fillRect(0,50,BW,1); bx.fillRect(96,0,1,BH);
+}
+
+function drawOrbit(t){
+  bx.fillStyle="#000208"; bx.fillRect(0,0,BW,BH);
+  stars.forEach(function(s,i){ if(i%2) return;
+    bx.fillStyle = s[2]>0.7 && Math.sin(t*2+i)>0 ? "#8FA0C9" : "#3D4A78";
+    bx.fillRect(s[0],s[1],1,1); });
+  /* pixel earth */
+  var ex=58, ey=66, er=30;
+  for(var yy=-er; yy<=er; yy++) for(var xx=-er; xx<=er; xx++){
+    if(xx*xx+yy*yy>er*er) continue;
+    var n = sr((xx+ex)*11+(yy+ey)*29);
+    bx.fillStyle = n<0.32 ? "#2E7D4F" : n<0.4 ? "#3FD68C" : "#1C4FA0";
+    if(xx>er*0.45) bx.fillStyle = n<0.36 ? "#173A27" : "#0E2A57"; /* night side */
+    bx.fillRect(ex+xx, ey+yy, 1, 1);
+  }
+  /* home blink — the city you were just looking at */
+  if(Math.sin(t*4)>0){ bx.fillStyle="#FF3B4E"; bx.fillRect(ex-8,ey-10,2,2); }
+  /* dashed orbit ring */
+  for(var a=0;a<64;a++){ if(a%2) continue;
+    var ang=a/64*Math.PI*2;
+    bx.fillStyle="#26304F";
+    bx.fillRect(Math.floor(ex+Math.cos(ang)*54), Math.floor(ey+Math.sin(ang)*42), 1,1);
+  }
+}
+
+function drawSpace(t){
+  bx.fillStyle="#000005"; bx.fillRect(0,0,BW,BH);
+  stars.forEach(function(s,i){
+    bx.fillStyle = s[2]>0.85 && Math.sin(t*3+i)>0 ? "#C9D0E6" : s[2]>0.5 ? "#3D4A78" : "#1B2340";
+    bx.fillRect(s[0],s[1],1,1); });
+  /* tiny earth, bottom-left */
+  var ex=22, ey=104, er=7;
+  for(var yy=-er; yy<=er; yy++) for(var xx=-er; xx<=er; xx++){
+    if(xx*xx+yy*yy>er*er) continue;
+    bx.fillStyle = sr(xx*5+yy*9)<0.35 ? "#2E7D4F" : "#1C4FA0";
+    bx.fillRect(ex+xx,ey+yy,1,1);
+  }
+  /* moon */
+  bx.fillStyle="#7C86A3"; bx.fillRect(44,88,3,3); bx.fillStyle="#5A6382"; bx.fillRect(45,89,1,1);
+  /* faint trajectory dots from earth toward the anomaly */
+  for(var d=0; d<9; d++){
+    if((Math.floor(t*6)+d)%3===0) continue;
+    bx.fillStyle="#26304F";
+    bx.fillRect(Math.floor(ex+ (142-ex)*(d+1)/10), Math.floor(ey + (32-ey)*(d+1)/10), 1,1);
+  }
+}
+
+/* pin: 5px spider-mask sprite */
+function drawPin(x,y,color,pulse,t,dashed){
+  bx.fillStyle=color;
+  bx.fillRect(x-2,y-2,5,4); bx.fillRect(x-1,y+2,3,1); bx.fillRect(x,y+3,1,1);
+  bx.fillStyle="#E9E6DC"; bx.fillRect(x-1,y-1,1,1); bx.fillRect(x+1,y-1,1,1);
+  if(pulse){
+    var r = 5+Math.floor((Math.sin(t*4)+1)*2);
+    bx.fillStyle=color;
+    for(var a=0;a<24;a++){ if(dashed && a%2) continue;
+      bx.fillRect(Math.floor(x+Math.cos(a/24*6.283)*r), Math.floor(y+Math.sin(a/24*6.283)*r),1,1); }
+  }
+}
+
+function render(now){
+  var t = now/1000;
+  if(stage===0) drawCity(t); else if(stage===1) drawOrbit(t); else drawSpace(t);
+
+  /* pins for this stage */
+  builds.forEach(function(b){
+    if(b.stage!==stage) return;
+    var col = b.epoch==="past" ? "#59E3FF" : b.epoch==="present" ? "#FF3B4E" : b.id==="v95" ? "#F2B441" : "#7FAAE8";
+    var sel = b.id===selectedId;
+    drawPin(b.px[0], b.px[1], col, sel || b.id==="b4" || b.id==="b5" || b.id==="v95", t, b.epoch==="future");
+    if(sel){ /* target brackets */
+      bx.fillStyle="#FF3B4E";
+      [[-9,-9],[9,-9],[-9,9],[9,9]].forEach(function(o){
+        bx.fillRect(b.px[0]+o[0], b.px[1]+o[1], o[0]<0?3:-0, 1);
+        bx.fillRect(b.px[0]+o[0]+(o[0]<0?0:-2), b.px[1]+o[1], 3, 1);
+        bx.fillRect(b.px[0]+o[0], b.px[1]+o[1]+(o[1]<0?0:-2), 1, 3);
+      });
+    }
+    if(b.id===mineId){ bx.fillStyle="#3FD68C"; bx.fillRect(b.px[0]-1, b.px[1]+6, 3,1); bx.fillRect(b.px[0], b.px[1]+5,1,3); }
+  });
+
+  /* scale up, chunky — with a smooth zoom-settle on stage change */
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  var zk = Math.min(1,(now-stageAt)/480);
+  var ze = 1-Math.pow(1-zk,3);
+  var sc = 1+(1-ze)*0.32;
+  var dw = cvs.width*sc, dh = cvs.height*sc;
+  ctx.globalAlpha = 0.55+ze*0.45;
+  ctx.drawImage(buf, 0,0,BW,BH, (cvs.width-dw)/2,(cvs.height-dh)/2, dw, dh);
+  ctx.globalAlpha = 1;
+
+  /* labels in HUD font */
+  ctx.font = "16px VT323, monospace";
+  builds.forEach(function(b){
+    if(b.stage!==stage) return;
+    var col = b.epoch==="past" ? "#59E3FF" : b.epoch==="present" ? "#FF3B4E" : b.id==="v95" ? "#F2B441" : "#7FAAE8";
+    var X = b.px[0]/BW*cvs.width, Y = b.px[1]/BH*cvs.height;
+    ctx.fillStyle="#000c"; ctx.fillRect(X+14, Y-24, ctx.measureText(b.name).width+8, 18);
+    ctx.fillStyle=col; ctx.fillText(b.name, X+18, Y-10);
+    if(b.id===mineId){ ctx.fillStyle="#3FD68C"; ctx.fillText("<YOU>", X+18, Y+8); }
+    if(b.id==="v95"){ ctx.fillStyle="#F2B441"; ctx.fillText("?????", X+18, Y+8); }
+  });
+
+  /* glitch pass */
+  if(now < glitchUntil && !reduceMotion){
+    for(var g=0; g<10; g++){
+      var sy = Math.floor(Math.random()*cvs.height);
+      var sh = 4+Math.floor(Math.random()*14);
+      var off = Math.floor((Math.random()-0.5)*70);
+      ctx.drawImage(cvs, 0,sy,cvs.width,sh, off,sy,cvs.width,sh);
+    }
+    ctx.fillStyle = Math.random()>0.5 ? "rgba(255,59,78,.14)" : "rgba(89,227,255,.12)";
+    ctx.fillRect(0, Math.random()*cvs.height, cvs.width, 3+Math.random()*10);
+    if(Math.random()>0.6){ ctx.fillStyle="rgba(233,230,220,.06)"; ctx.fillRect(0,0,cvs.width,cvs.height); }
+  }
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+
+var stageAt = 0;
+/* ============ STAGE / ZOOM ============ */
+function setStage(s, withGlitch){
+  if(s===stage) return;
+  stage = s;
+  stageAt = performance.now();
+  if(withGlitch!==false) glitchUntil = performance.now()+520;
+  document.querySelectorAll(".zoom-ctl button").forEach(function(z){
+    z.classList.toggle("on", Number(z.dataset.stage)===s);
+  });
+}
+document.querySelectorAll(".zoom-ctl button").forEach(function(z){
+  z.addEventListener("click", function(){ stopReplay(); setStage(Number(z.dataset.stage)); });
+});
+
+/* tap pins */
+cvs.addEventListener("click", function(e){
+  var r = cvs.getBoundingClientRect();
+  var mx = (e.clientX-r.left)*(BW/r.width), my = (e.clientY-r.top)*(BH/r.height);
+  var best=null, bd=1e9;
+  builds.forEach(function(b){ if(b.stage!==stage) return;
+    var d=(b.px[0]-mx)*(b.px[0]-mx)+(b.px[1]-my)*(b.px[1]-my);
+    if(d<bd){bd=d;best=b;} });
+  if(best && bd<14*14) select(best.id);
+});
+
+/* ============ VOICE BAR (typewriter) ============ */
+var voiceEl = document.getElementById("voiceText");
+var typeTimer = null;
+function say(msg){
+  if(typeTimer) clearInterval(typeTimer);
+  if(reduceMotion){ voiceEl.textContent = msg; return; }
+  var i=0; voiceEl.textContent="";
+  typeTimer = setInterval(function(){
+    voiceEl.textContent = msg.slice(0, ++i);
+    if(i>=msg.length) clearInterval(typeTimer);
+  }, 26);
+}
+
+/* ============ TIMELINE ============ */
+var tl = document.getElementById("timeline");
+function renderTimeline(){
+  tl.innerHTML="";
+  var lastEpoch="";
+  builds.forEach(function(b){
+    if(b.epoch!==lastEpoch){
+      var e=document.createElement("div");
+      e.className="epoch"+(b.epoch==="present"?" now":b.epoch==="future"?" future":"");
+      e.textContent = b.epoch==="past"?"LV.0 — SHIPPED":b.epoch==="present"?"LV.0 — CURRENT":"LV.1+ — INBOUND / BEYOND";
+      tl.appendChild(e); lastEpoch=b.epoch;
+    }
+    var el=document.createElement("button");
+    el.type="button";
+    el.className="release"+(b.epoch==="future"?" future-r":"")+(b.id===selectedId?" selected":"")+(b.glitch?" glitchy":"");
+    el.setAttribute("aria-pressed", String(b.id===selectedId));
+    var pills = '<span class="pill '+b.pill+'">'+b.status+'</span>' + (b.id===mineId?' <span class="pill pill-mine">MY BUILD</span>':'');
+    el.innerHTML =
+      '<div class="r-head"><h3>'+b.name+'</h3><span class="r-name">'+b.ver+'</span>'+pills+'<time>'+b.dateLabel+'</time></div>'+
+      '<div class="r-fw"><b>'+b.ap+'</b></div>'+
+      '<div class="r-meta">'+((b.size!=="—"&&b.size!=="TBC")?b.size+" · ":"")+(b.patch!=="—"?"patch "+b.patch:"")+'</div>'+
+      (b.progress?'<div class="progress"><i style="width:'+b.progress+'%"></i></div>':'');
+    el.addEventListener("click", function(){ stopReplay(); select(b.id); });
+    tl.appendChild(el);
+  });
+}
+
+/* ============ READOUT ============ */
+function renderReadout(){
+  var b = builds.find(function(x){return x.id===selectedId;});
+  var ro = document.getElementById("readout");
+  var mineBadge = b.id===mineId ? ' <span class="pill pill-mine">MY BUILD</span>' : '';
+  var heroCls = b.id===mineId ? ' class="hero"' : '';
+  ro.innerHTML =
+    '<h3>&#9678; LOCKED: '+b.name+' <span class="pill '+b.pill+'">'+b.status+'</span>'+mineBadge+'</h3>'+
+    '<dl class="ro-grid">'+
+      '<dt>AP / BL</dt><dd'+heroCls+'>'+b.ap+'</dd>'+
+      '<dt>CSC</dt><dd>'+b.csc+'</dd>'+
+      '<dt>CP (BASEBAND)</dt><dd'+heroCls+'>'+b.cp+'</dd>'+
+      '<dt>SIZE</dt><dd>'+b.size+'</dd>'+
+      '<dt>PATCH</dt><dd>'+b.patch+'</dd>'+
+      '<dt>DATE</dt><dd>'+b.dateLabel+'</dd>'+
+    '</dl>'+
+    '<p class="ro-notes">'+b.notes+'</p>'+
+    (b.epoch!=="future" ? '<button class="mine-btn'+(b.id===mineId?' active':'')+'" id="mineBtn" type="button">'+(b.id===mineId?"[x] this is my build":"[ ] set as my build")+'</button>' : '');
+  var mb = document.getElementById("mineBtn");
+  if(mb) mb.addEventListener("click", function(){ mineId=b.id; DEVICES[deviceId].mine=b.id; renderAll(); });
+}
+
+/* ============ SELECT ============ */
+function select(id){
+  selectedId = id;
+  var b = builds.find(function(x){return x.id===id;});
+  setStage(b.stage);
+  var lines = {
+    b4:"CONTACT LOCKED. BETA 4 — S948BXXU4BZG4. THIS IS YOUR CURRENT POSITION.",
+    b5:"NEW SIGHTING PREDICTED. BETA 5 IN LOW ORBIT. WINDOW OPEN: 10 TO 15 AUG.",
+    stable:"STABLE BUILD DETECTED ON SERVERS. GRADUATION FROM BETA IMMINENT.",
+    v95:"WARNING. SIGNAL LOCATED BEYOND LUNAR ORBIT. ONE UI 9.5. THIS IS NOT AN ERROR."
+  };
+  say(lines[id] || ("CONTACT: "+b.name+" — "+b.ap+"."));
+  renderAll();
+}
+
+/* ============ SHARE ON X ============ */
+function renderShare(){
+  document.getElementById("shareX").href = "https://x.com/intent/post?text="+encodeURIComponent(DEVICES[deviceId].share);
+}
+
+/* ============ POST-CREDITS REPLAY ============ */
+var returnsEl = document.getElementById("returns");
+function stopReplay(){
+  replayTimers.forEach(clearTimeout); replayTimers=[];
+  returnsEl.classList.remove("show");
+}
+document.getElementById("replayBtn").addEventListener("click", function(){
+  stopReplay();
+  setStage(0,false); select("b4");
+  say("SCANNING... CONTACT CONFIRMED IN THE CITY GRID.");
+  replayTimers.push(setTimeout(function(){
+    say("...WAIT. NEW SIGHTING DETECTED. RECALIBRATING.");
+    glitchUntil = performance.now()+700;
+  }, 2600));
+  replayTimers.push(setTimeout(function(){ setStage(1); select("b5"); }, 4200));
+  replayTimers.push(setTimeout(function(){
+    say("SIGNAL STILL MOVING. ZOOMING OUT. KEEP ZOOMING OUT.");
+    glitchUntil = performance.now()+700;
+  }, 7200));
+  replayTimers.push(setTimeout(function(){ setStage(2); select("v95"); }, 8800));
+  replayTimers.push(setTimeout(function(){ returnsEl.classList.add("show"); }, 12400));
+});
+returnsEl.addEventListener("click", stopReplay);
+
+/* ============ LOG ============ */
+var log = document.getElementById("log");
+function renderLog(){
+  log.innerHTML = "";
+  logEntries.forEach(function(en){
+    var el=document.createElement("div"); el.className="log-item";
+    el.innerHTML='<time>'+en[0]+'</time><span class="tag '+en[2]+'">'+en[1]+'</span><span>'+en[3]+'</span>';
+    log.appendChild(el);
+  });
+}
+
+/* ============ BOOT INTRO ============ */
+var intro = document.getElementById("intro");
+var introTimers = [];
+var introRunning = false;
+var bootLines = [
+  ["KERNEL INIT", "[OK]", "ok", 520],
+  ["LOAD FW DATABASE: 9 CONTACTS", "[OK]", "ok", 660],
+  ["LINK: OTA MIRROR (EUX / BTU)", "[OK]", "ok", 590],
+  ["DEVICE HANDSHAKE: SM-S948B", "[OK]", "ok", 720],
+  ["BASEBAND: S948BXXU4BZG4", "[OK]", "ok", 780],
+  ["PIXEL GRID CALIBRATION", "[OK]", "ok", 640],
+  ["GUY IN THE CHAIR", "[ONLINE]", "warn", 880]
+];
+function it(fn, ms){ introTimers.push(setTimeout(fn, ms)); }
+
+function resetIntroDOM(){
+  document.getElementById("introLogo").classList.remove("fade-in");
+  document.getElementById("introTitle").classList.remove("fade-in");
+  document.getElementById("introSub").classList.remove("fade-in");
+  document.getElementById("tapStart").style.display = "";
+  var bl = document.getElementById("bootLog");
+  bl.style.display = "none"; bl.innerHTML = "";
+  document.getElementById("bootBar").style.display = "none";
+  document.getElementById("bootFill").style.width = "0";
+  document.getElementById("sighting").classList.remove("show");
+  document.getElementById("crtFlash").style.opacity = "0";
+  intro.classList.remove("off");
+}
+
+function startIntro(){
+  resetIntroDOM();
+  introRunning = false; /* waiting for tap */
+}
+
+function runBoot(){
+  if(introRunning) return;
+  introRunning = true;
+  var quick = reduceMotion;
+  /* CRT power-on flash */
+  var flash = document.getElementById("crtFlash");
+  flash.style.opacity = "0.9";
+  beep(120, 0.25, "sawtooth", 0.05); beep(520, 0.12, "square", 0.04);
+  it(function(){ flash.style.opacity = "0"; }, 140);
+  document.getElementById("tapStart").style.display = "none";
+
+  /* logo + title */
+  it(function(){ document.getElementById("introLogo").classList.add("fade-in"); beep(660,0.08); }, quick?50:350);
+  it(function(){ document.getElementById("introTitle").classList.add("fade-in"); beep(880,0.08); }, quick?100:750);
+  it(function(){ document.getElementById("introSub").classList.add("fade-in"); beep(990,0.06,"square",0.03); }, quick?150:1100);
+
+  /* boot log */
+  var base = quick?300:1700;
+  it(function(){ document.getElementById("bootLog").style.display = ""; }, base);
+  var acc = base;
+  bootLines.forEach(function(L){
+    acc += quick?90:L[3]*0.55;
+    it(function(){
+      var d = document.createElement("div");
+      d.innerHTML = "<span>"+L[0]+"</span><span class=\""+L[2]+"\">"+L[1]+"</span>";
+      document.getElementById("bootLog").appendChild(d);
+      beep(L[2]==="warn"?740:1180, 0.045, "square", 0.03);
+    }, acc);
+  });
+
+  /* loading bar */
+  var barAt = acc + (quick?120:400);
+  it(function(){
+    document.getElementById("bootBar").style.display = "";
+    var w = 0;
+    var iv = setInterval(function(){
+      w += 6 + Math.random()*9;
+      if(w>=100){ w=100; clearInterval(iv); }
+      document.getElementById("bootFill").style.width = w+"%";
+      beep(300+w*6, 0.03, "square", 0.02);
+    }, quick?30:90);
+    introTimers.push(iv);
+  }, barAt);
+
+  /* sighting alert */
+  var alertAt = barAt + (quick?600:1900);
+  it(function(){
+    document.getElementById("sighting").classList.add("show");
+    [0,260,520,780,1040].forEach(function(o,i){
+      it(function(){ beep(i%2?620:930, 0.16, "square", 0.06); }, o);
+    });
+    glitchUntil = performance.now()+400;
+  }, alertAt);
+
+  /* dissolve into the app */
+  it(function(){ endIntro(true); }, alertAt + (quick?900:2500));
+}
+
+function endIntro(spoken){
+  introTimers.forEach(function(t){ clearTimeout(t); clearInterval(t); });
+  introTimers = [];
+  intro.classList.add("off");
+  introRunning = false;
+  glitchUntil = performance.now()+650;
+  beep(1240,0.1,"square",0.04);
+  if(MUSIC.on) startMusic();
+  if(spoken!==false) say("TRACKER ONLINE. CONTACT LOCKED: BETA 4 — S948BXXU4BZG4. NEXT INBOUND: BETA 5.");
+}
+
+intro.addEventListener("click", function(e){
+  if(e.target.id==="skipBtn"){ endIntro(true); return; }
+  if(!introRunning) runBoot();
+});
+document.getElementById("rebootBtn").addEventListener("click", function(){
+  stopReplay(); startIntro();
+});
+
+/* pointer coords readout */
+cvs.addEventListener("pointermove", function(e){
+  var r = cvs.getBoundingClientRect();
+  var mx = Math.floor((e.clientX-r.left)*(BW/r.width));
+  var my = Math.floor((e.clientY-r.top)*(BH/r.height));
+  document.getElementById("coords").innerHTML = "GRID <b>"+mx+":"+my+"</b> · LV."+stage;
+});
+
+/* ============ BOOT ============ */
+function renderAll(){ renderTimeline(); renderReadout(); renderShare(); }
+function pad(n){ return (n<10?"0":"")+n; }
+
+function renderStats(){
+  var s = document.getElementById("stats"); s.innerHTML = "";
+  DEVICES[deviceId].stats.forEach(function(st,i){
+    var d = document.createElement("div"); d.className = "stat";
+    d.innerHTML = "<small>"+st.label+"</small><b id=\"statv"+i+"\">--</b>"+(st.kind==="bar"?"<div class=\"bar\"><i id=\"statb"+i+"\"></i></div>":"");
+    s.appendChild(d);
+    if(st.kind==="static") document.getElementById("statv"+i).textContent = st.value;
+    if(st.kind==="bar"){
+      document.getElementById("statv"+i).innerHTML = st.pct+"<span>%</span>";
+      setTimeout(function(){ var el=document.getElementById("statb"+i); if(el) el.style.width = st.pct+"%"; }, 400);
+    }
+  });
+  tickStats();
+}
+function tickStats(){
+  var now = Date.now();
+  DEVICES[deviceId].stats.forEach(function(st,i){
+    var el = document.getElementById("statv"+i); if(!el) return;
+    if(st.kind==="days"){ el.textContent = Math.max(0, Math.floor((now-new Date(st.date))/86400000)); }
+    if(st.kind==="countdown"){
+      var diff = new Date(st.date)-now;
+      if(diff<=0){ el.textContent = "CLOSED"; }
+      else{
+        var d=Math.floor(diff/86400000), h=Math.floor(diff%86400000/3600000), m=Math.floor(diff%3600000/60000), s2=Math.floor(diff%60000/1000);
+        el.innerHTML = d+"<span>d</span> "+pad(h)+":"+pad(m)+":"+pad(s2);
+      }
+    }
+  });
+}
+
+function setDevice(id){
+  if(id===deviceId) return;
+  stopReplay();
+  deviceId = id;
+  var d = DEVICES[id];
+  builds = d.builds; logEntries = d.logs;
+  mineId = d.mine || ""; selectedId = d.defaultSel;
+  var sb = builds.find(function(x){ return x.id===selectedId; });
+  stage = -1; setStage(sb ? sb.stage : 0);
+  document.getElementById("subLine").textContent = d.chip+" // "+d.model+" // \uD83C\uDDEC\uD83C\uDDE7 UK";
+  var at = document.getElementById("alertText"); if(at) at.innerHTML = d.alert;
+  document.querySelectorAll("#devbar button").forEach(function(t){ t.classList.toggle("on", t.dataset.dev===id); });
+  say(d.voice);
+  renderAll(); renderLog(); renderStats();
+}
+var devbar = document.getElementById("devbar");
+Object.keys(DEVICES).forEach(function(k){
+  var b = document.createElement("button");
+  b.type = "button"; b.dataset.dev = k; b.setAttribute("role","tab");
+  b.textContent = DEVICES[k].label;
+  if(k===deviceId) b.className = "on";
+  b.addEventListener("click", function(){ setDevice(k); });
+  devbar.appendChild(b);
+});
+
+renderAll(); renderLog(); renderStats();
+startIntro();
+setInterval(function(){
+  document.getElementById("hudClock").textContent = new Date().toLocaleTimeString("en-GB",{hour12:false});
+  tickStats();
+},1000);
+</script>
+
+</body>
+</html>
