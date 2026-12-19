@@ -66,11 +66,13 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .zoom-ctl button:focus-visible{outline:2px solid var(--cyan)}
 .map-tag{position:absolute;right:10px;top:10px;font-family:'Press Start 2P',monospace;font-size:.42rem;color:var(--mute);background:#0A0F1Fdd;border:2px solid var(--line);padding:6px 8px;z-index:5}
 .map-tag b{color:var(--paper)}
-.returns{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:#000e;z-index:6;text-align:center;padding:20px}
-.returns.show{display:flex}
+.returns{position:fixed;inset:0;margin:auto;width:min(520px,90vw);max-width:none;height:fit-content;padding:32px 24px;border:2px solid var(--line-bright);border-radius:12px;background:#070A14f2;color:var(--paper);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.8),0 0 32px rgba(255,59,78,.18)}
+.returns[open]{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+.returns::backdrop{background:rgba(0,0,0,.85)}
 .returns h3{font-family:'Press Start 2P',monospace;font-size:clamp(.7rem,2.4vw,1.15rem);color:var(--paper);line-height:2}
 .returns h3 span{color:var(--red)}
 .returns p{color:var(--mute);font-size:1.05rem}
+.returns-dismiss:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 
 /* ------- readout ------- */
 .readout{padding:12px 14px;border-top:2px solid var(--line);font-size:1.02rem}
@@ -117,6 +119,7 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 
 /* ------- log ------- */
 .log{max-height:240px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.log:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
 .log-item{display:flex;gap:10px;padding:6px 14px;border-bottom:1px solid #161D35;font-size:1rem}
 .log-item time{color:var(--mute);flex:none;width:66px}
 .log-item .tag{flex:none;font-size:.82rem;padding:0 6px;border:1px solid currentColor;height:fit-content;margin-top:2px}
@@ -156,8 +159,9 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .devbar button:focus-visible{outline:2px solid var(--cyan)}
 
 /* ------- boot intro ------- */
-#intro{position:fixed;inset:0;background:#000;z-index:200;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#intro.off{display:none}
+#intro{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:none;background:#000;color:var(--paper);z-index:200;overflow:hidden}
+#intro[open]{display:flex;align-items:center;justify-content:center}
+#intro::backdrop{background:#000}
 .crt-flash{position:absolute;inset:0;background:#E9E6DC;opacity:0;pointer-events:none;transition:opacity .35s}
 .intro-inner{width:min(680px,92vw);text-align:center;position:relative}
 #introLogo{image-rendering:pixelated;width:108px;height:108px;margin:0 auto 16px;display:block;opacity:0}
@@ -165,7 +169,8 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .intro-title span{color:var(--red)}
 .intro-sub{color:var(--mute);font-size:1.08rem;margin-top:10px;opacity:0}
 .fade-in{opacity:1 !important;transition:opacity .45s}
-.tapstart{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--paper);animation:blink 1s steps(2) infinite;margin-top:28px;cursor:pointer}
+.tapstart{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--paper);background:transparent;border:2px solid transparent;padding:8px 14px;animation:blink 1s steps(2) infinite;margin-top:28px;cursor:pointer}
+.tapstart:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
 .bootlog{margin:20px auto 0;text-align:left;width:min(460px,86vw);font-size:1.05rem;color:#A9B2CC;min-height:186px}
 .bootlog div{display:flex;justify-content:space-between;gap:12px}
 .bootlog .ok{color:var(--ok)}
@@ -178,6 +183,7 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .sighting p{color:var(--paper);font-size:1.2rem}
 .skip{position:absolute;right:14px;bottom:12px;font-family:'Press Start 2P',monospace;font-size:.48rem;color:var(--mute);background:#000;border:2px solid var(--line);padding:8px 10px;cursor:pointer;z-index:210}
 .skip:hover{color:var(--paper);border-color:var(--line-bright)}
+.skip:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.tapstart,.sighting h2{animation:none}}
 
 footer{max-width:1240px;margin:0 auto;padding:0 18px 34px;font-size:.95rem;color:var(--mute);text-align:center;line-height:1.6}
@@ -187,13 +193,13 @@ footer b{color:var(--red)}
 </head>
 <body>
 
-<div id="intro" role="dialog" aria-label="Boot sequence">
+<dialog id="intro" aria-label="Boot sequence">
   <div class="crt-flash" id="crtFlash"></div>
   <div class="intro-inner" id="introHome">
     <canvas id="introLogo" width="9" height="9" aria-hidden="true"></canvas>
     <div class="intro-title" id="introTitle">TRACKER<span>.EXE</span></div>
     <div class="intro-sub" id="introSub">friendly neighbourhood firmware surveillance · v0.9.3-beta</div>
-    <div class="tapstart" id="tapStart">— TAP TO BOOT —</div>
+    <button class="tapstart" id="tapStart" type="button">— TAP TO BOOT —</button>
     <div class="bootlog" id="bootLog" style="display:none"></div>
     <div class="bootbar" id="bootBar" style="display:none"><i id="bootFill"></i></div>
   </div>
@@ -202,7 +208,7 @@ footer b{color:var(--red)}
     <p>CONTACT: ONE UI 9 BETA 4 — SECTOR 🇬🇧 UK</p>
   </div>
   <button class="skip" id="skipBtn" type="button">SKIP &gt;&gt;</button>
-</div>
+</dialog>
 
 <div class="win">
   <div class="titlebar">
@@ -240,15 +246,16 @@ footer b{color:var(--red)}
         </div>
         <div class="map-tag">DEV <b>S26 ULTRA</b> · OS <b>ANDROID 17</b> · <span id="hudClock">--:--:--</span></div>
         <div class="coords" id="coords">GRID <b>—:—</b> · LV.0</div>
-        <div class="returns" id="returns">
-          <h3>THE BETA<br><span>WILL RETURN</span></h3>
-          <p>beta 5 window: 10–15 AUG · tap anywhere to dismiss</p>
-        </div>
+        <dialog class="returns" id="returns" aria-labelledby="returnsTitle">
+          <h3 id="returnsTitle">THE BETA<br><span>WILL RETURN</span></h3>
+          <p>beta 5 window: 10–15 AUG</p>
+          <button class="btn ghost returns-dismiss" id="returnsDismiss" type="button">DISMISS [ESC]</button>
+        </dialog>
       </div>
       <div class="readout" id="readout"></div>
 
       <div class="sect-head" style="border-top:2px solid var(--line)"><h2>SIGNAL LOG</h2><small>program history · newest first</small></div>
-      <div class="log" id="log"></div>
+      <div class="log" id="log" tabindex="0" role="region" aria-label="Signal log history"></div>
     </section>
 
     <section>
@@ -771,51 +778,119 @@ function say(msg){
 
 /* ============ TIMELINE ============ */
 var tl = document.getElementById("timeline");
+var renderedTimelineDevice = null;
+var timelineButtons = {};
 function renderTimeline(){
-  tl.innerHTML="";
-  var lastEpoch="";
+  if(renderedTimelineDevice !== deviceId){
+    tl.innerHTML = "";
+    timelineButtons = {};
+    renderedTimelineDevice = deviceId;
+    var lastEpoch = "";
+    builds.forEach(function(b){
+      if(b.epoch !== lastEpoch){
+        var e = document.createElement("div");
+        e.className = "epoch"+(b.epoch==="present"?" now":b.epoch==="future"?" future":"");
+        e.textContent = b.epoch==="past"?"LV.0 — SHIPPED":b.epoch==="present"?"LV.0 — CURRENT":"LV.1+ — INBOUND / BEYOND";
+        tl.appendChild(e); lastEpoch = b.epoch;
+      }
+      var el = document.createElement("button");
+      el.type = "button";
+      el.dataset.buildId = b.id;
+      el.className = "release"+(b.epoch==="future"?" future-r":"")+(b.id===selectedId?" selected":"")+(b.glitch?" glitchy":"");
+      el.setAttribute("aria-pressed", String(b.id===selectedId));
+      var pills = '<span class="pill '+b.pill+'">'+b.status+'</span>' + (b.id===mineId?' <span class="pill pill-mine">MY BUILD</span>':'');
+      el.innerHTML =
+        '<div class="r-head"><h3>'+b.name+'</h3><span class="r-name">'+b.ver+'</span>'+pills+'<time>'+b.dateLabel+'</time></div>'+
+        '<div class="r-fw"><b>'+b.ap+'</b></div>'+
+        '<div class="r-meta">'+((b.size!=="—"&&b.size!=="TBC")?b.size+" · ":"")+(b.patch!=="—"?"patch "+b.patch:"")+'</div>'+
+        (b.progress?'<div class="progress"><i style="width:'+b.progress+'%"></i></div>':'');
+      el.addEventListener("click", function(){ stopReplay(); select(b.id); });
+      timelineButtons[b.id] = el;
+      tl.appendChild(el);
+    });
+    return;
+  }
+
   builds.forEach(function(b){
-    if(b.epoch!==lastEpoch){
-      var e=document.createElement("div");
-      e.className="epoch"+(b.epoch==="present"?" now":b.epoch==="future"?" future":"");
-      e.textContent = b.epoch==="past"?"LV.0 — SHIPPED":b.epoch==="present"?"LV.0 — CURRENT":"LV.1+ — INBOUND / BEYOND";
-      tl.appendChild(e); lastEpoch=b.epoch;
+    var el = timelineButtons[b.id];
+    if(!el) return;
+    var isSel = b.id === selectedId;
+    el.classList.toggle("selected", isSel);
+    el.setAttribute("aria-pressed", String(isSel));
+    var isMine = b.id === mineId;
+    var head = el.querySelector(".r-head");
+    var minePill = head.querySelector(".pill-mine");
+    if(isMine && !minePill){
+      minePill = document.createElement("span");
+      minePill.className = "pill pill-mine";
+      minePill.textContent = "MY BUILD";
+      head.insertBefore(minePill, head.querySelector("time"));
+    } else if(!isMine && minePill){
+      minePill.remove();
     }
-    var el=document.createElement("button");
-    el.type="button";
-    el.className="release"+(b.epoch==="future"?" future-r":"")+(b.id===selectedId?" selected":"")+(b.glitch?" glitchy":"");
-    el.setAttribute("aria-pressed", String(b.id===selectedId));
-    var pills = '<span class="pill '+b.pill+'">'+b.status+'</span>' + (b.id===mineId?' <span class="pill pill-mine">MY BUILD</span>':'');
-    el.innerHTML =
-      '<div class="r-head"><h3>'+b.name+'</h3><span class="r-name">'+b.ver+'</span>'+pills+'<time>'+b.dateLabel+'</time></div>'+
-      '<div class="r-fw"><b>'+b.ap+'</b></div>'+
-      '<div class="r-meta">'+((b.size!=="—"&&b.size!=="TBC")?b.size+" · ":"")+(b.patch!=="—"?"patch "+b.patch:"")+'</div>'+
-      (b.progress?'<div class="progress"><i style="width:'+b.progress+'%"></i></div>':'');
-    el.addEventListener("click", function(){ stopReplay(); select(b.id); });
-    tl.appendChild(el);
   });
 }
 
 /* ============ READOUT ============ */
+var roNodes = null;
+function initReadout(){
+  var ro = document.getElementById("readout");
+  ro.innerHTML =
+    '<h3><span id="roTitle"></span><span class="pill" id="roStatus"></span><span class="pill pill-mine" id="roMinePill" style="display:none">MY BUILD</span></h3>'+
+    '<dl class="ro-grid">'+
+      '<dt>AP / BL</dt><dd id="roAp"></dd>'+
+      '<dt>CSC</dt><dd id="roCsc"></dd>'+
+      '<dt>CP (BASEBAND)</dt><dd id="roCp"></dd>'+
+      '<dt>SIZE</dt><dd id="roSize"></dd>'+
+      '<dt>PATCH</dt><dd id="roPatch"></dd>'+
+      '<dt>DATE</dt><dd id="roDate"></dd>'+
+    '</dl>'+
+    '<p class="ro-notes" id="roNotes"></p>'+
+    '<button class="mine-btn" id="mineBtn" type="button"></button>';
+  roNodes = {
+    title: document.getElementById("roTitle"),
+    status: document.getElementById("roStatus"),
+    minePill: document.getElementById("roMinePill"),
+    ap: document.getElementById("roAp"),
+    csc: document.getElementById("roCsc"),
+    cp: document.getElementById("roCp"),
+    size: document.getElementById("roSize"),
+    patch: document.getElementById("roPatch"),
+    date: document.getElementById("roDate"),
+    notes: document.getElementById("roNotes"),
+    mineBtn: document.getElementById("mineBtn")
+  };
+  roNodes.mineBtn.addEventListener("click", function(){
+    mineId = selectedId;
+    DEVICES[deviceId].mine = selectedId;
+    renderAll();
+  });
+}
 function renderReadout(){
   var b = builds.find(function(x){return x.id===selectedId;});
-  var ro = document.getElementById("readout");
-  var mineBadge = b.id===mineId ? ' <span class="pill pill-mine">MY BUILD</span>' : '';
-  var heroCls = b.id===mineId ? ' class="hero"' : '';
-  ro.innerHTML =
-    '<h3>&#9678; LOCKED: '+b.name+' <span class="pill '+b.pill+'">'+b.status+'</span>'+mineBadge+'</h3>'+
-    '<dl class="ro-grid">'+
-      '<dt>AP / BL</dt><dd'+heroCls+'>'+b.ap+'</dd>'+
-      '<dt>CSC</dt><dd>'+b.csc+'</dd>'+
-      '<dt>CP (BASEBAND)</dt><dd'+heroCls+'>'+b.cp+'</dd>'+
-      '<dt>SIZE</dt><dd>'+b.size+'</dd>'+
-      '<dt>PATCH</dt><dd>'+b.patch+'</dd>'+
-      '<dt>DATE</dt><dd>'+b.dateLabel+'</dd>'+
-    '</dl>'+
-    '<p class="ro-notes">'+b.notes+'</p>'+
-    (b.epoch!=="future" ? '<button class="mine-btn'+(b.id===mineId?' active':'')+'" id="mineBtn" type="button">'+(b.id===mineId?"[x] this is my build":"[ ] set as my build")+'</button>' : '');
-  var mb = document.getElementById("mineBtn");
-  if(mb) mb.addEventListener("click", function(){ mineId=b.id; DEVICES[deviceId].mine=b.id; renderAll(); });
+  if(!b) return;
+  if(!roNodes) initReadout();
+  var isMine = b.id === mineId;
+  roNodes.title.textContent = "\u25CE LOCKED: " + b.name;
+  roNodes.status.className = "pill " + b.pill;
+  roNodes.status.textContent = b.status;
+  roNodes.minePill.style.display = isMine ? "" : "none";
+  roNodes.ap.textContent = b.ap;
+  roNodes.ap.classList.toggle("hero", isMine);
+  roNodes.csc.textContent = b.csc;
+  roNodes.cp.textContent = b.cp;
+  roNodes.cp.classList.toggle("hero", isMine);
+  roNodes.size.textContent = b.size;
+  roNodes.patch.textContent = b.patch;
+  roNodes.date.textContent = b.dateLabel;
+  roNodes.notes.textContent = b.notes;
+  if(b.epoch !== "future"){
+    roNodes.mineBtn.style.display = "";
+    roNodes.mineBtn.classList.toggle("active", isMine);
+    roNodes.mineBtn.textContent = isMine ? "[x] this is my build" : "[ ] set as my build";
+  } else {
+    roNodes.mineBtn.style.display = "none";
+  }
 }
 
 /* ============ SELECT ============ */
@@ -840,9 +915,18 @@ function renderShare(){
 
 /* ============ POST-CREDITS REPLAY ============ */
 var returnsEl = document.getElementById("returns");
-function stopReplay(){
+var returnsDismiss = document.getElementById("returnsDismiss");
+function showReturns(){
+  if(!returnsEl.open) returnsEl.showModal();
+  returnsDismiss.focus();
+}
+function stopReplay(restoreFocus){
   replayTimers.forEach(clearTimeout); replayTimers=[];
-  returnsEl.classList.remove("show");
+  var wasOpen = returnsEl.open;
+  if(wasOpen) returnsEl.close();
+  if(restoreFocus && wasOpen){
+    document.getElementById("replayBtn").focus();
+  }
 }
 document.getElementById("replayBtn").addEventListener("click", function(){
   stopReplay();
@@ -858,9 +942,19 @@ document.getElementById("replayBtn").addEventListener("click", function(){
     glitchUntil = performance.now()+700;
   }, 7200));
   replayTimers.push(setTimeout(function(){ setStage(2); select("v95"); }, 8800));
-  replayTimers.push(setTimeout(function(){ returnsEl.classList.add("show"); }, 12400));
+  replayTimers.push(setTimeout(showReturns, 12400));
 });
-returnsEl.addEventListener("click", stopReplay);
+returnsDismiss.addEventListener("click", function(e){
+  e.stopPropagation();
+  stopReplay(true);
+});
+returnsEl.addEventListener("click", function(){
+  stopReplay(true);
+});
+returnsEl.addEventListener("cancel", function(e){
+  e.preventDefault();
+  stopReplay(true);
+});
 
 /* ============ LOG ============ */
 var log = document.getElementById("log");
@@ -877,6 +971,7 @@ function renderLog(){
 var intro = document.getElementById("intro");
 var introTimers = [];
 var introRunning = false;
+var introReturnFocus = null;
 var bootLines = [
   ["KERNEL INIT", "[OK]", "ok", 520],
   ["LOAD FW DATABASE: 9 CONTACTS", "[OK]", "ok", 660],
@@ -899,12 +994,14 @@ function resetIntroDOM(){
   document.getElementById("bootFill").style.width = "0";
   document.getElementById("sighting").classList.remove("show");
   document.getElementById("crtFlash").style.opacity = "0";
-  intro.classList.remove("off");
 }
 
-function startIntro(){
+function startIntro(triggerEl){
+  introReturnFocus = triggerEl || (document.activeElement && document.activeElement !== document.body ? document.activeElement : null);
   resetIntroDOM();
   introRunning = false; /* waiting for tap */
+  if(!intro.open) intro.showModal();
+  document.getElementById("tapStart").focus();
 }
 
 function runBoot(){
@@ -917,6 +1014,7 @@ function runBoot(){
   beep(120, 0.25, "sawtooth", 0.05); beep(520, 0.12, "square", 0.04);
   it(function(){ flash.style.opacity = "0"; }, 140);
   document.getElementById("tapStart").style.display = "none";
+  document.getElementById("skipBtn").focus();
 
   /* logo + title */
   it(function(){ document.getElementById("introLogo").classList.add("fade-in"); beep(660,0.08); }, quick?50:350);
@@ -968,8 +1066,11 @@ function runBoot(){
 function endIntro(spoken){
   introTimers.forEach(function(t){ clearTimeout(t); clearInterval(t); });
   introTimers = [];
-  intro.classList.add("off");
+  if(intro.open) intro.close();
   introRunning = false;
+  var returnTarget = (introReturnFocus && document.contains(introReturnFocus)) ? introReturnFocus : document.getElementById("rebootBtn");
+  introReturnFocus = null;
+  if(returnTarget) returnTarget.focus();
   glitchUntil = performance.now()+650;
   beep(1240,0.1,"square",0.04);
   if(MUSIC.on) startMusic();
@@ -977,11 +1078,15 @@ function endIntro(spoken){
 }
 
 intro.addEventListener("click", function(e){
-  if(e.target.id==="skipBtn"){ endIntro(true); return; }
+  if(e.target.closest("#skipBtn")){ endIntro(true); return; }
   if(!introRunning) runBoot();
 });
+intro.addEventListener("cancel", function(e){
+  e.preventDefault();
+  endIntro(true);
+});
 document.getElementById("rebootBtn").addEventListener("click", function(){
-  stopReplay(); startIntro();
+  stopReplay(); startIntro(this);
 });
 
 /* pointer coords readout */
