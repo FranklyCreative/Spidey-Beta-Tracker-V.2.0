@@ -46,6 +46,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:99;
 @keyframes blink{50%{opacity:.2}}
 .voicebar b{color:var(--red)}
 .voicebar .cursor{display:inline-block;width:9px;height:16px;background:var(--paper);margin-left:2px;animation:blink .7s steps(2) infinite;vertical-align:-2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* ------- layout ------- */
 main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
@@ -89,12 +90,12 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .ro-notes{margin-top:8px;color:#A9B2CC;font-size:.98rem;line-height:1.45}
 .mine-btn{margin-top:10px;font-family:'VT323',monospace;font-size:.95rem;background:none;border:2px solid var(--line-bright);color:var(--mute);padding:4px 12px;cursor:pointer}
 .mine-btn:hover{border-color:var(--cyan);color:var(--cyan)}
-.mine-btn.active{border-color:var(--ok);color:var(--ok);pointer-events:none}
+.mine-btn.active{border-color:var(--ok);color:var(--ok);cursor:default}
 .mine-btn:focus-visible{outline:2px solid var(--cyan)}
 
 /* ------- timeline ------- */
 .timeline{padding:14px}
-.epoch{font-family:'Press Start 2P',monospace;font-size:.48rem;letter-spacing:.1em;color:var(--mute);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+.epoch{font-family:'Press Start 2P',monospace;font-size:.48rem;font-weight:400;letter-spacing:.1em;color:var(--mute);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
 .epoch::after{content:'';flex:1;height:2px;background:var(--line)}
 .epoch:first-child{margin-top:0}
 .epoch.now{color:var(--red)}.epoch.future{color:var(--cyan)}
@@ -104,7 +105,7 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .release:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .release.future-r{border-style:dashed}
 .r-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
-.r-head h3{font-family:'Press Start 2P',monospace;font-size:.55rem;color:var(--paper)}
+.r-head .r-title{font-family:'Press Start 2P',monospace;font-size:.55rem;font-weight:700;color:var(--paper)}
 .r-name{color:var(--mute);font-size:.95rem}
 .r-head time{font-size:.9rem;color:var(--mute);margin-left:auto}
 .r-fw{margin-top:4px;font-size:1rem;color:#8FA0C9;word-break:break-all}
@@ -205,25 +206,26 @@ footer b{color:var(--red)}
 </div>
 
 <div class="win">
-  <div class="titlebar">
+  <header class="titlebar">
     <canvas class="px-icon" id="pxIcon" width="9" height="9" aria-hidden="true"></canvas>
     <h1>TRACKER<span>.EXE</span></h1>
     <span class="sub" id="subLine">ONE UI 9 BETA // SM-S948B // 🇬🇧 UK</span>
     <div class="spacer"></div>
-    <button class="btn ghost" id="musicBtn">♪ MUSIC: ON</button>
+    <button class="btn ghost" id="musicBtn" aria-pressed="true">♪ MUSIC: ON</button>
     <button class="btn ghost" id="rebootBtn">&#8635; INTRO</button>
     <button class="btn ghost" id="replayBtn">▶ REPLAY POST-CREDITS</button>
     <a class="btn" id="shareX" href="#" target="_blank" rel="noopener">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       SHARE ON X
     </a>
-  </div>
+  </header>
 
-  <div class="devbar" id="devbar" role="tablist" aria-label="Device"></div>
+  <div class="devbar" id="devbar" role="group" aria-label="Device"></div>
 
-  <div class="voicebar" role="status">
+  <div class="voicebar">
     <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span id="voiceText"></span><span class="cursor" aria-hidden="true"></span>
+    <span id="voiceText" aria-hidden="true"></span><span class="cursor" aria-hidden="true"></span>
+    <span id="voiceStatus" class="sr-only" role="status"></span>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -234,9 +236,9 @@ footer b{color:var(--red)}
       <div class="map-wrap">
         <canvas id="map" width="736" height="520" role="img" aria-label="Pixelated tracker map plotting One UI 9 beta firmware builds from city level out to deep space"></canvas>
         <div class="zoom-ctl" role="group" aria-label="Zoom level">
-          <button data-stage="0" class="on">LV.0 CITY — SHIPPED</button>
-          <button data-stage="1">LV.1 ORBIT — INBOUND</button>
-          <button data-stage="2">LV.2 ??? — BEYOND</button>
+          <button data-stage="0" class="on" aria-pressed="true">LV.0 CITY — SHIPPED</button>
+          <button data-stage="1" aria-pressed="false">LV.1 ORBIT — INBOUND</button>
+          <button data-stage="2" aria-pressed="false">LV.2 ??? — BEYOND</button>
         </div>
         <div class="map-tag">DEV <b>S26 ULTRA</b> · OS <b>ANDROID 17</b> · <span id="hudClock">--:--:--</span></div>
         <div class="coords" id="coords">GRID <b>—:—</b> · LV.0</div>
@@ -573,6 +575,7 @@ function stopMusic(){
 document.getElementById("musicBtn").addEventListener("click", function(){
   MUSIC.on = !MUSIC.on;
   this.textContent = MUSIC.on ? "♪ MUSIC: ON" : "♪ MUSIC: OFF";
+  this.setAttribute("aria-pressed", String(MUSIC.on));
   if(MUSIC.on){ startMusic(); } else { stopMusic(); }
 });
 
@@ -738,7 +741,9 @@ function setStage(s, withGlitch){
   stageAt = performance.now();
   if(withGlitch!==false) glitchUntil = performance.now()+520;
   document.querySelectorAll(".zoom-ctl button").forEach(function(z){
-    z.classList.toggle("on", Number(z.dataset.stage)===s);
+    var active = Number(z.dataset.stage)===s;
+    z.classList.toggle("on", active);
+    z.setAttribute("aria-pressed", String(active));
   });
 }
 document.querySelectorAll(".zoom-ctl button").forEach(function(z){
@@ -758,14 +763,20 @@ cvs.addEventListener("click", function(e){
 
 /* ============ VOICE BAR (typewriter) ============ */
 var voiceEl = document.getElementById("voiceText");
+var voiceStatusEl = document.getElementById("voiceStatus");
 var typeTimer = null;
 function say(msg){
-  if(typeTimer) clearInterval(typeTimer);
-  if(reduceMotion){ voiceEl.textContent = msg; return; }
+  if(typeTimer){ clearInterval(typeTimer); typeTimer = null; }
+  if(!msg){ voiceEl.textContent = ""; voiceStatusEl.textContent = ""; return; }
+  if(reduceMotion){ voiceEl.textContent = msg; voiceStatusEl.textContent = msg; return; }
   var i=0; voiceEl.textContent="";
   typeTimer = setInterval(function(){
     voiceEl.textContent = msg.slice(0, ++i);
-    if(i>=msg.length) clearInterval(typeTimer);
+    if(i>=msg.length){
+      clearInterval(typeTimer);
+      typeTimer = null;
+      voiceStatusEl.textContent = msg;
+    }
   }, 26);
 }
 
@@ -776,7 +787,7 @@ function renderTimeline(){
   var lastEpoch="";
   builds.forEach(function(b){
     if(b.epoch!==lastEpoch){
-      var e=document.createElement("div");
+      var e=document.createElement("h3");
       e.className="epoch"+(b.epoch==="present"?" now":b.epoch==="future"?" future":"");
       e.textContent = b.epoch==="past"?"LV.0 — SHIPPED":b.epoch==="present"?"LV.0 — CURRENT":"LV.1+ — INBOUND / BEYOND";
       tl.appendChild(e); lastEpoch=b.epoch;
@@ -787,10 +798,10 @@ function renderTimeline(){
     el.setAttribute("aria-pressed", String(b.id===selectedId));
     var pills = '<span class="pill '+b.pill+'">'+b.status+'</span>' + (b.id===mineId?' <span class="pill pill-mine">MY BUILD</span>':'');
     el.innerHTML =
-      '<div class="r-head"><h3>'+b.name+'</h3><span class="r-name">'+b.ver+'</span>'+pills+'<time>'+b.dateLabel+'</time></div>'+
+      '<div class="r-head"><span class="r-title">'+b.name+'</span><span class="r-name">'+b.ver+'</span>'+pills+'<time>'+b.dateLabel+'</time></div>'+
       '<div class="r-fw"><b>'+b.ap+'</b></div>'+
       '<div class="r-meta">'+((b.size!=="—"&&b.size!=="TBC")?b.size+" · ":"")+(b.patch!=="—"?"patch "+b.patch:"")+'</div>'+
-      (b.progress?'<div class="progress"><i style="width:'+b.progress+'%"></i></div>':'');
+      (b.progress?'<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+b.progress+'" aria-label="'+b.name+' progress"><i style="width:'+b.progress+'%"></i></div>':'');
     el.addEventListener("click", function(){ stopReplay(); select(b.id); });
     tl.appendChild(el);
   });
@@ -813,9 +824,9 @@ function renderReadout(){
       '<dt>DATE</dt><dd>'+b.dateLabel+'</dd>'+
     '</dl>'+
     '<p class="ro-notes">'+b.notes+'</p>'+
-    (b.epoch!=="future" ? '<button class="mine-btn'+(b.id===mineId?' active':'')+'" id="mineBtn" type="button">'+(b.id===mineId?"[x] this is my build":"[ ] set as my build")+'</button>' : '');
+    (b.epoch!=="future" ? '<button class="mine-btn'+(b.id===mineId?' active':'')+'" id="mineBtn" type="button" aria-pressed="'+(b.id===mineId?'true':'false')+'">'+(b.id===mineId?"[x] this is my build":"[ ] set as my build")+'</button>' : '');
   var mb = document.getElementById("mineBtn");
-  if(mb) mb.addEventListener("click", function(){ mineId=b.id; DEVICES[deviceId].mine=b.id; renderAll(); });
+  if(mb) mb.addEventListener("click", function(){ if(mineId===b.id) return; mineId=b.id; DEVICES[deviceId].mine=b.id; renderAll(); });
 }
 
 /* ============ SELECT ============ */
@@ -1000,7 +1011,7 @@ function renderStats(){
   var s = document.getElementById("stats"); s.innerHTML = "";
   DEVICES[deviceId].stats.forEach(function(st,i){
     var d = document.createElement("div"); d.className = "stat";
-    d.innerHTML = "<small>"+st.label+"</small><b id=\"statv"+i+"\">--</b>"+(st.kind==="bar"?"<div class=\"bar\"><i id=\"statb"+i+"\"></i></div>":"");
+    d.innerHTML = "<small>"+st.label+"</small><b id=\"statv"+i+"\">--</b>"+(st.kind==="bar"?"<div class=\"bar\" role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\""+st.pct+"\" aria-label=\""+st.label+"\"><i id=\"statb"+i+"\"></i></div>":"");
     s.appendChild(d);
     if(st.kind==="static") document.getElementById("statv"+i).textContent = st.value;
     if(st.kind==="bar"){
@@ -1037,14 +1048,18 @@ function setDevice(id){
   stage = -1; setStage(sb ? sb.stage : 0);
   document.getElementById("subLine").textContent = d.chip+" // "+d.model+" // \uD83C\uDDEC\uD83C\uDDE7 UK";
   var at = document.getElementById("alertText"); if(at) at.innerHTML = d.alert;
-  document.querySelectorAll("#devbar button").forEach(function(t){ t.classList.toggle("on", t.dataset.dev===id); });
+  document.querySelectorAll("#devbar button").forEach(function(t){
+    var active = t.dataset.dev===id;
+    t.classList.toggle("on", active);
+    t.setAttribute("aria-pressed", String(active));
+  });
   say(d.voice);
   renderAll(); renderLog(); renderStats();
 }
 var devbar = document.getElementById("devbar");
 Object.keys(DEVICES).forEach(function(k){
   var b = document.createElement("button");
-  b.type = "button"; b.dataset.dev = k; b.setAttribute("role","tab");
+  b.type = "button"; b.dataset.dev = k; b.setAttribute("aria-pressed", String(k===deviceId));
   b.textContent = DEVICES[k].label;
   if(k===deviceId) b.className = "on";
   b.addEventListener("click", function(){ setDevice(k); });
