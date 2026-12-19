@@ -41,6 +41,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:99;
 .btn.ghost:hover{border-color:var(--cyan);color:var(--cyan);background:transparent}
 
 /* ------- alert / voice bar ------- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .voicebar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:2px solid var(--line);background:#0A0F1F;font-size:1.05rem;min-height:42px}
 .voicebar .spk{color:var(--red);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.2}}
@@ -89,29 +90,37 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .ro-notes{margin-top:8px;color:#A9B2CC;font-size:.98rem;line-height:1.45}
 .mine-btn{margin-top:10px;font-family:'VT323',monospace;font-size:.95rem;background:none;border:2px solid var(--line-bright);color:var(--mute);padding:4px 12px;cursor:pointer}
 .mine-btn:hover{border-color:var(--cyan);color:var(--cyan)}
-.mine-btn.active{border-color:var(--ok);color:var(--ok);pointer-events:none}
+.mine-btn.active{border-color:var(--ok);color:var(--ok)}
 .mine-btn:focus-visible{outline:2px solid var(--cyan)}
 
 /* ------- timeline ------- */
 .timeline{padding:14px}
-.epoch{font-family:'Press Start 2P',monospace;font-size:.48rem;letter-spacing:.1em;color:var(--mute);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+.epoch{font-family:'Press Start 2P',monospace;font-size:.48rem;font-weight:400;letter-spacing:.1em;color:var(--mute);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
 .epoch::after{content:'';flex:1;height:2px;background:var(--line)}
 .epoch:first-child{margin-top:0}
 .epoch.now{color:var(--red)}.epoch.future{color:var(--cyan)}
 .release{display:block;width:100%;text-align:left;color:inherit;font:inherit;background:#0A0F1F;border:2px solid var(--line);padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .12s, transform .16s, box-shadow .16s;position:relative;border-radius:8px}
 .release:hover{border-color:var(--line-bright);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.45)}
 .release.selected{border-color:var(--red);box-shadow:3px 3px 0 var(--red-dim)}
-.release:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .release.future-r{border-style:dashed}
 .r-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
-.r-head h3{font-family:'Press Start 2P',monospace;font-size:.55rem;color:var(--paper)}
+.r-head h4{margin:0;font-family:'Press Start 2P',monospace;font-size:.55rem;font-weight:400;color:var(--paper)}
+.release-btn{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;text-align:left}
+.release-btn::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.release-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@supports selector(:has(*)){
+  .release-btn:focus-visible{outline:none}
+  .release:has(.release-btn:focus-visible){outline:2px solid var(--cyan);outline-offset:2px}
+}
 .r-name{color:var(--mute);font-size:.95rem}
 .r-head time{font-size:.9rem;color:var(--mute);margin-left:auto}
 .r-fw{margin-top:4px;font-size:1rem;color:#8FA0C9;word-break:break-all}
 .r-fw b{color:#C9D0E6;font-weight:400}
 .r-meta{font-size:.9rem;color:var(--mute)}
-.progress{margin-top:7px;height:8px;border:1px solid var(--line-bright);padding:1px}
-.progress i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--red) 0 4px,transparent 4px 6px)}
+progress.progress{display:block;width:100%;margin-top:7px;height:8px;border:1px solid var(--line-bright);padding:1px;background:transparent;-webkit-appearance:none;-moz-appearance:none;appearance:none}
+progress.progress::-webkit-progress-bar{background:transparent}
+progress.progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,var(--red) 0 4px,transparent 4px 6px)}
+progress.progress::-moz-progress-bar{background:repeating-linear-gradient(90deg,var(--red) 0 4px,transparent 4px 6px)}
 .glitchy{animation:glitchy 5s infinite steps(1)}
 @keyframes glitchy{0%,93%{transform:none;opacity:1}94%{transform:translateX(2px);opacity:.6}95%{transform:translateX(-2px)}96%{transform:none;opacity:1}}
 
@@ -129,8 +138,10 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .stat small{font-size:.85rem;color:var(--mute);letter-spacing:.07em;display:block}
 .stat b{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(1.05rem,2.4vw,1.5rem);color:var(--paper);line-height:1.25;font-variant-numeric:tabular-nums}
 .stat b span{color:var(--red)}
-.stat .bar{margin-top:7px;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
-.stat .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--amber));transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.stat progress.bar{display:block;width:100%;margin-top:7px;height:6px;border:none;border-radius:4px;background:var(--line);overflow:hidden;-webkit-appearance:none;-moz-appearance:none;appearance:none}
+.stat progress.bar::-webkit-progress-bar{background:var(--line);border-radius:4px}
+.stat progress.bar::-webkit-progress-value{border-radius:4px;background:linear-gradient(90deg,var(--red),var(--amber))}
+.stat progress.bar::-moz-progress-bar{border-radius:4px;background:linear-gradient(90deg,var(--red),var(--amber))}
 @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:none}.stat{border-bottom:1px solid var(--line)}}
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:16px;flex:none}
 .eq i{width:3px;background:var(--red);animation:eqb .9s ease-in-out infinite;border-radius:2px}
@@ -205,57 +216,60 @@ footer b{color:var(--red)}
 </div>
 
 <div class="win">
-  <div class="titlebar">
+  <header class="titlebar">
     <canvas class="px-icon" id="pxIcon" width="9" height="9" aria-hidden="true"></canvas>
     <h1>TRACKER<span>.EXE</span></h1>
     <span class="sub" id="subLine">ONE UI 9 BETA // SM-S948B // 🇬🇧 UK</span>
     <div class="spacer"></div>
-    <button class="btn ghost" id="musicBtn">♪ MUSIC: ON</button>
-    <button class="btn ghost" id="rebootBtn">&#8635; INTRO</button>
-    <button class="btn ghost" id="replayBtn">▶ REPLAY POST-CREDITS</button>
+    <button type="button" class="btn ghost" id="musicBtn" aria-pressed="true">♪ MUSIC: ON</button>
+    <button type="button" class="btn ghost" id="rebootBtn">&#8635; INTRO</button>
+    <button type="button" class="btn ghost" id="replayBtn">▶ REPLAY POST-CREDITS</button>
     <a class="btn" id="shareX" href="#" target="_blank" rel="noopener">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       SHARE ON X
     </a>
-  </div>
+  </header>
 
   <div class="devbar" id="devbar" role="tablist" aria-label="Device"></div>
 
-  <div class="voicebar" role="status">
+  <div class="voicebar">
     <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span id="voiceText"></span><span class="cursor" aria-hidden="true"></span>
+    <span id="voiceText" aria-hidden="true"></span><span class="cursor" aria-hidden="true"></span>
+    <span id="voiceLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
   </div>
 
-  <div class="stats" id="stats"></div>
+  <div id="devicePanel" role="tabpanel" aria-labelledby="tab-s26u">
+    <div class="stats" id="stats"></div>
 
-  <main>
-    <section class="left">
-      <div class="sect-head"><h2>SIGHTING MAP</h2><small>tap a pin · or zoom out. keep zooming out.</small></div>
-      <div class="map-wrap">
-        <canvas id="map" width="736" height="520" role="img" aria-label="Pixelated tracker map plotting One UI 9 beta firmware builds from city level out to deep space"></canvas>
-        <div class="zoom-ctl" role="group" aria-label="Zoom level">
-          <button data-stage="0" class="on">LV.0 CITY — SHIPPED</button>
-          <button data-stage="1">LV.1 ORBIT — INBOUND</button>
-          <button data-stage="2">LV.2 ??? — BEYOND</button>
+    <main>
+      <section class="left">
+        <div class="sect-head"><h2>SIGHTING MAP</h2><small>tap a pin · or zoom out. keep zooming out.</small></div>
+        <div class="map-wrap">
+          <canvas id="map" width="736" height="520" role="img" aria-label="Pixelated tracker map plotting One UI 9 beta firmware builds from city level out to deep space"></canvas>
+          <div class="zoom-ctl" role="group" aria-label="Zoom level">
+            <button type="button" data-stage="0" class="on" aria-pressed="true">LV.0 CITY — SHIPPED</button>
+            <button type="button" data-stage="1" aria-pressed="false">LV.1 ORBIT — INBOUND</button>
+            <button type="button" data-stage="2" aria-pressed="false">LV.2 ??? — BEYOND</button>
+          </div>
+          <div class="map-tag">DEV <b>S26 ULTRA</b> · OS <b>ANDROID 17</b> · <span id="hudClock">--:--:--</span></div>
+          <div class="coords" id="coords">GRID <b>—:—</b> · LV.0</div>
+          <div class="returns" id="returns">
+            <h3>THE BETA<br><span>WILL RETURN</span></h3>
+            <p>beta 5 window: 10–15 AUG · tap anywhere to dismiss</p>
+          </div>
         </div>
-        <div class="map-tag">DEV <b>S26 ULTRA</b> · OS <b>ANDROID 17</b> · <span id="hudClock">--:--:--</span></div>
-        <div class="coords" id="coords">GRID <b>—:—</b> · LV.0</div>
-        <div class="returns" id="returns">
-          <h3>THE BETA<br><span>WILL RETURN</span></h3>
-          <p>beta 5 window: 10–15 AUG · tap anywhere to dismiss</p>
-        </div>
-      </div>
-      <div class="readout" id="readout"></div>
+        <div class="readout" id="readout"></div>
 
-      <div class="sect-head" style="border-top:2px solid var(--line)"><h2>SIGNAL LOG</h2><small>program history · newest first</small></div>
-      <div class="log" id="log"></div>
-    </section>
+        <div class="sect-head" style="border-top:2px solid var(--line)"><h2>SIGNAL LOG</h2><small>program history · newest first</small></div>
+        <div class="log" id="log"></div>
+      </section>
 
-    <section>
-      <div class="sect-head"><h2>BUILD TIMELINE</h2><small>past / present / future</small></div>
-      <div class="timeline" id="timeline"></div>
-    </section>
-  </main>
+      <section>
+        <div class="sect-head"><h2>BUILD TIMELINE</h2><small>past / present / future</small></div>
+        <div class="timeline" id="timeline"></div>
+      </section>
+    </main>
+  </div>
 </div>
 
 <footer>
@@ -573,6 +587,7 @@ function stopMusic(){
 document.getElementById("musicBtn").addEventListener("click", function(){
   MUSIC.on = !MUSIC.on;
   this.textContent = MUSIC.on ? "♪ MUSIC: ON" : "♪ MUSIC: OFF";
+  this.setAttribute("aria-pressed", String(MUSIC.on));
   if(MUSIC.on){ startMusic(); } else { stopMusic(); }
 });
 
@@ -738,7 +753,9 @@ function setStage(s, withGlitch){
   stageAt = performance.now();
   if(withGlitch!==false) glitchUntil = performance.now()+520;
   document.querySelectorAll(".zoom-ctl button").forEach(function(z){
-    z.classList.toggle("on", Number(z.dataset.stage)===s);
+    var isOn = Number(z.dataset.stage)===s;
+    z.classList.toggle("on", isOn);
+    z.setAttribute("aria-pressed", String(isOn));
   });
 }
 document.querySelectorAll(".zoom-ctl button").forEach(function(z){
@@ -758,9 +775,11 @@ cvs.addEventListener("click", function(e){
 
 /* ============ VOICE BAR (typewriter) ============ */
 var voiceEl = document.getElementById("voiceText");
+var voiceLive = document.getElementById("voiceLive");
 var typeTimer = null;
 function say(msg){
   if(typeTimer) clearInterval(typeTimer);
+  if(voiceLive) voiceLive.textContent = msg;
   if(reduceMotion){ voiceEl.textContent = msg; return; }
   var i=0; voiceEl.textContent="";
   typeTimer = setInterval(function(){
@@ -772,36 +791,41 @@ function say(msg){
 /* ============ TIMELINE ============ */
 var tl = document.getElementById("timeline");
 function renderTimeline(){
+  var activeBuildId = (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("release-btn"))
+    ? document.activeElement.dataset.buildId : null;
   tl.innerHTML="";
   var lastEpoch="";
   builds.forEach(function(b){
     if(b.epoch!==lastEpoch){
-      var e=document.createElement("div");
+      var e=document.createElement("h3");
       e.className="epoch"+(b.epoch==="present"?" now":b.epoch==="future"?" future":"");
       e.textContent = b.epoch==="past"?"LV.0 — SHIPPED":b.epoch==="present"?"LV.0 — CURRENT":"LV.1+ — INBOUND / BEYOND";
       tl.appendChild(e); lastEpoch=b.epoch;
     }
-    var el=document.createElement("button");
-    el.type="button";
+    var el=document.createElement("div");
     el.className="release"+(b.epoch==="future"?" future-r":"")+(b.id===selectedId?" selected":"")+(b.glitch?" glitchy":"");
-    el.setAttribute("aria-pressed", String(b.id===selectedId));
     var pills = '<span class="pill '+b.pill+'">'+b.status+'</span>' + (b.id===mineId?' <span class="pill pill-mine">MY BUILD</span>':'');
     el.innerHTML =
-      '<div class="r-head"><h3>'+b.name+'</h3><span class="r-name">'+b.ver+'</span>'+pills+'<time>'+b.dateLabel+'</time></div>'+
+      '<div class="r-head"><h4><button type="button" class="release-btn" data-build-id="'+b.id+'" aria-pressed="'+String(b.id===selectedId)+'">'+b.name+'</button></h4><span class="r-name">'+b.ver+'</span>'+pills+'<time>'+b.dateLabel+'</time></div>'+
       '<div class="r-fw"><b>'+b.ap+'</b></div>'+
       '<div class="r-meta">'+((b.size!=="—"&&b.size!=="TBC")?b.size+" · ":"")+(b.patch!=="—"?"patch "+b.patch:"")+'</div>'+
-      (b.progress?'<div class="progress"><i style="width:'+b.progress+'%"></i></div>':'');
-    el.addEventListener("click", function(){ stopReplay(); select(b.id); });
+      (b.progress?'<progress class="progress" value="'+b.progress+'" max="100" aria-label="'+b.name+' rollout progress"></progress>':'');
+    el.querySelector(".release-btn").addEventListener("click", function(){ stopReplay(); select(b.id); });
     tl.appendChild(el);
   });
+  if(activeBuildId){
+    var toFocus = tl.querySelector('.release-btn[data-build-id="'+activeBuildId+'"]');
+    if(toFocus) toFocus.focus();
+  }
 }
 
 /* ============ READOUT ============ */
 function renderReadout(){
   var b = builds.find(function(x){return x.id===selectedId;});
   var ro = document.getElementById("readout");
-  var mineBadge = b.id===mineId ? ' <span class="pill pill-mine">MY BUILD</span>' : '';
-  var heroCls = b.id===mineId ? ' class="hero"' : '';
+  var isMine = b.id===mineId;
+  var mineBadge = isMine ? ' <span class="pill pill-mine">MY BUILD</span>' : '';
+  var heroCls = isMine ? ' class="hero"' : '';
   ro.innerHTML =
     '<h3>&#9678; LOCKED: '+b.name+' <span class="pill '+b.pill+'">'+b.status+'</span>'+mineBadge+'</h3>'+
     '<dl class="ro-grid">'+
@@ -813,9 +837,15 @@ function renderReadout(){
       '<dt>DATE</dt><dd>'+b.dateLabel+'</dd>'+
     '</dl>'+
     '<p class="ro-notes">'+b.notes+'</p>'+
-    (b.epoch!=="future" ? '<button class="mine-btn'+(b.id===mineId?' active':'')+'" id="mineBtn" type="button">'+(b.id===mineId?"[x] this is my build":"[ ] set as my build")+'</button>' : '');
+    (b.epoch!=="future" ? '<button class="mine-btn'+(isMine?' active':'')+'" id="mineBtn" type="button" aria-pressed="'+String(isMine)+'">'+(isMine?"[x] this is my build":"[ ] set as my build")+'</button>' : '');
   var mb = document.getElementById("mineBtn");
-  if(mb) mb.addEventListener("click", function(){ mineId=b.id; DEVICES[deviceId].mine=b.id; renderAll(); });
+  if(mb) mb.addEventListener("click", function(){
+    mineId = (mineId===b.id) ? "" : b.id;
+    DEVICES[deviceId].mine = mineId || null;
+    renderAll();
+    var nextMb = document.getElementById("mineBtn");
+    if(nextMb) nextMb.focus();
+  });
 }
 
 /* ============ SELECT ============ */
@@ -1000,12 +1030,11 @@ function renderStats(){
   var s = document.getElementById("stats"); s.innerHTML = "";
   DEVICES[deviceId].stats.forEach(function(st,i){
     var d = document.createElement("div"); d.className = "stat";
-    d.innerHTML = "<small>"+st.label+"</small><b id=\"statv"+i+"\">--</b>"+(st.kind==="bar"?"<div class=\"bar\"><i id=\"statb"+i+"\"></i></div>":"");
+    d.innerHTML = "<small>"+st.label+"</small><b id=\"statv"+i+"\">--</b>"+(st.kind==="bar"?"<progress class=\"bar\" id=\"statb"+i+"\" value=\""+st.pct+"\" max=\"100\" aria-label=\""+st.label+"\"></progress>":"");
     s.appendChild(d);
     if(st.kind==="static") document.getElementById("statv"+i).textContent = st.value;
     if(st.kind==="bar"){
       document.getElementById("statv"+i).innerHTML = st.pct+"<span>%</span>";
-      setTimeout(function(){ var el=document.getElementById("statb"+i); if(el) el.style.width = st.pct+"%"; }, 400);
     }
   });
   tickStats();
@@ -1037,18 +1066,45 @@ function setDevice(id){
   stage = -1; setStage(sb ? sb.stage : 0);
   document.getElementById("subLine").textContent = d.chip+" // "+d.model+" // \uD83C\uDDEC\uD83C\uDDE7 UK";
   var at = document.getElementById("alertText"); if(at) at.innerHTML = d.alert;
-  document.querySelectorAll("#devbar button").forEach(function(t){ t.classList.toggle("on", t.dataset.dev===id); });
+  document.querySelectorAll("#devbar [role='tab']").forEach(function(t){
+    var active = t.dataset.dev===id;
+    t.classList.toggle("on", active);
+    t.setAttribute("aria-selected", String(active));
+    t.tabIndex = active ? 0 : -1;
+  });
+  var panel = document.getElementById("devicePanel");
+  if(panel) panel.setAttribute("aria-labelledby", "tab-"+id);
   say(d.voice);
   renderAll(); renderLog(); renderStats();
 }
 var devbar = document.getElementById("devbar");
-Object.keys(DEVICES).forEach(function(k){
+var deviceKeys = Object.keys(DEVICES);
+deviceKeys.forEach(function(k){
   var b = document.createElement("button");
-  b.type = "button"; b.dataset.dev = k; b.setAttribute("role","tab");
+  var active = k===deviceId;
+  b.type = "button"; b.id = "tab-"+k; b.dataset.dev = k;
+  b.setAttribute("role","tab");
+  b.setAttribute("aria-selected", String(active));
+  b.setAttribute("aria-controls", "devicePanel");
+  b.tabIndex = active ? 0 : -1;
   b.textContent = DEVICES[k].label;
-  if(k===deviceId) b.className = "on";
+  if(active) b.className = "on";
   b.addEventListener("click", function(){ setDevice(k); });
   devbar.appendChild(b);
+});
+devbar.addEventListener("keydown", function(e){
+  var tabs = Array.prototype.slice.call(devbar.querySelectorAll("[role='tab']"));
+  var idx = tabs.indexOf(document.activeElement);
+  if(idx === -1) return;
+  var next = idx;
+  if(e.key === "ArrowRight"){ next = (idx + 1) % tabs.length; }
+  else if(e.key === "ArrowLeft"){ next = (idx - 1 + tabs.length) % tabs.length; }
+  else if(e.key === "Home"){ next = 0; }
+  else if(e.key === "End"){ next = tabs.length - 1; }
+  else { return; }
+  e.preventDefault();
+  tabs[next].focus();
+  setDevice(tabs[next].dataset.dev);
 });
 
 renderAll(); renderLog(); renderStats();
