@@ -71,6 +71,8 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .returns h3{font-family:'Press Start 2P',monospace;font-size:clamp(.7rem,2.4vw,1.15rem);color:var(--paper);line-height:2}
 .returns h3 span{color:var(--red)}
 .returns p{color:var(--mute);font-size:1.05rem}
+.returns-dismiss{margin-top:4px}
+.returns button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 
 /* ------- readout ------- */
 .readout{padding:12px 14px;border-top:2px solid var(--line);font-size:1.02rem}
@@ -90,7 +92,7 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .mine-btn{margin-top:10px;font-family:'VT323',monospace;font-size:.95rem;background:none;border:2px solid var(--line-bright);color:var(--mute);padding:4px 12px;cursor:pointer}
 .mine-btn:hover{border-color:var(--cyan);color:var(--cyan)}
 .mine-btn.active{border-color:var(--ok);color:var(--ok);pointer-events:none}
-.mine-btn:focus-visible{outline:2px solid var(--cyan)}
+.mine-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 
 /* ------- timeline ------- */
 .timeline{padding:14px}
@@ -117,6 +119,7 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 
 /* ------- log ------- */
 .log{max-height:240px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.log:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
 .log-item{display:flex;gap:10px;padding:6px 14px;border-bottom:1px solid #161D35;font-size:1rem}
 .log-item time{color:var(--mute);flex:none;width:66px}
 .log-item .tag{flex:none;font-size:.82rem;padding:0 6px;border:1px solid currentColor;height:fit-content;margin-top:2px}
@@ -165,7 +168,8 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .intro-title span{color:var(--red)}
 .intro-sub{color:var(--mute);font-size:1.08rem;margin-top:10px;opacity:0}
 .fade-in{opacity:1 !important;transition:opacity .45s}
-.tapstart{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--paper);animation:blink 1s steps(2) infinite;margin-top:28px;cursor:pointer}
+.tapstart{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--paper);animation:blink 1s steps(2) infinite;margin-top:28px;cursor:pointer;background:transparent;border:none;padding:6px 10px;display:inline-block}
+.tapstart:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .bootlog{margin:20px auto 0;text-align:left;width:min(460px,86vw);font-size:1.05rem;color:#A9B2CC;min-height:186px}
 .bootlog div{display:flex;justify-content:space-between;gap:12px}
 .bootlog .ok{color:var(--ok)}
@@ -178,6 +182,7 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .sighting p{color:var(--paper);font-size:1.2rem}
 .skip{position:absolute;right:14px;bottom:12px;font-family:'Press Start 2P',monospace;font-size:.48rem;color:var(--mute);background:#000;border:2px solid var(--line);padding:8px 10px;cursor:pointer;z-index:210}
 .skip:hover{color:var(--paper);border-color:var(--line-bright)}
+.skip:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.tapstart,.sighting h2{animation:none}}
 
 footer{max-width:1240px;margin:0 auto;padding:0 18px 34px;font-size:.95rem;color:var(--mute);text-align:center;line-height:1.6}
@@ -187,13 +192,13 @@ footer b{color:var(--red)}
 </head>
 <body>
 
-<div id="intro" role="dialog" aria-label="Boot sequence">
+<div id="intro" role="dialog" aria-modal="true" aria-label="Boot sequence">
   <div class="crt-flash" id="crtFlash"></div>
   <div class="intro-inner" id="introHome">
     <canvas id="introLogo" width="9" height="9" aria-hidden="true"></canvas>
     <div class="intro-title" id="introTitle">TRACKER<span>.EXE</span></div>
     <div class="intro-sub" id="introSub">friendly neighbourhood firmware surveillance · v0.9.3-beta</div>
-    <div class="tapstart" id="tapStart">— TAP TO BOOT —</div>
+    <button class="tapstart" id="tapStart" type="button">— TAP TO BOOT —</button>
     <div class="bootlog" id="bootLog" style="display:none"></div>
     <div class="bootbar" id="bootBar" style="display:none"><i id="bootFill"></i></div>
   </div>
@@ -240,15 +245,16 @@ footer b{color:var(--red)}
         </div>
         <div class="map-tag">DEV <b>S26 ULTRA</b> · OS <b>ANDROID 17</b> · <span id="hudClock">--:--:--</span></div>
         <div class="coords" id="coords">GRID <b>—:—</b> · LV.0</div>
-        <div class="returns" id="returns">
+        <div class="returns" id="returns" role="dialog" aria-label="Post-credits overlay">
           <h3>THE BETA<br><span>WILL RETURN</span></h3>
           <p>beta 5 window: 10–15 AUG · tap anywhere to dismiss</p>
+          <button class="btn ghost returns-dismiss" id="returnsDismiss" type="button">DISMISS</button>
         </div>
       </div>
       <div class="readout" id="readout"></div>
 
       <div class="sect-head" style="border-top:2px solid var(--line)"><h2>SIGNAL LOG</h2><small>program history · newest first</small></div>
-      <div class="log" id="log"></div>
+      <div class="log" id="log" tabindex="0" role="region" aria-label="Signal log"></div>
     </section>
 
     <section>
@@ -742,7 +748,7 @@ function setStage(s, withGlitch){
   });
 }
 document.querySelectorAll(".zoom-ctl button").forEach(function(z){
-  z.addEventListener("click", function(){ stopReplay(); setStage(Number(z.dataset.stage)); });
+  z.addEventListener("click", function(){ stopReplay(false); setStage(Number(z.dataset.stage)); });
 });
 
 /* tap pins */
@@ -772,6 +778,9 @@ function say(msg){
 /* ============ TIMELINE ============ */
 var tl = document.getElementById("timeline");
 function renderTimeline(){
+  var active = document.activeElement;
+  var activeBuildId = (active && tl.contains(active) && active.dataset && active.dataset.buildId) ? active.dataset.buildId : null;
+  var refocusEl = null;
   tl.innerHTML="";
   var lastEpoch="";
   builds.forEach(function(b){
@@ -783,6 +792,7 @@ function renderTimeline(){
     }
     var el=document.createElement("button");
     el.type="button";
+    el.dataset.buildId = b.id;
     el.className="release"+(b.epoch==="future"?" future-r":"")+(b.id===selectedId?" selected":"")+(b.glitch?" glitchy":"");
     el.setAttribute("aria-pressed", String(b.id===selectedId));
     var pills = '<span class="pill '+b.pill+'">'+b.status+'</span>' + (b.id===mineId?' <span class="pill pill-mine">MY BUILD</span>':'');
@@ -791,15 +801,19 @@ function renderTimeline(){
       '<div class="r-fw"><b>'+b.ap+'</b></div>'+
       '<div class="r-meta">'+((b.size!=="—"&&b.size!=="TBC")?b.size+" · ":"")+(b.patch!=="—"?"patch "+b.patch:"")+'</div>'+
       (b.progress?'<div class="progress"><i style="width:'+b.progress+'%"></i></div>':'');
-    el.addEventListener("click", function(){ stopReplay(); select(b.id); });
+    el.addEventListener("click", function(){ stopReplay(false); select(b.id); });
     tl.appendChild(el);
+    if(activeBuildId && b.id===activeBuildId) refocusEl = el;
   });
+  if(refocusEl) refocusEl.focus();
 }
 
 /* ============ READOUT ============ */
 function renderReadout(){
   var b = builds.find(function(x){return x.id===selectedId;});
   var ro = document.getElementById("readout");
+  var active = document.activeElement;
+  var refocusMine = !!(active && active.id==="mineBtn" && ro.contains(active));
   var mineBadge = b.id===mineId ? ' <span class="pill pill-mine">MY BUILD</span>' : '';
   var heroCls = b.id===mineId ? ' class="hero"' : '';
   ro.innerHTML =
@@ -816,6 +830,7 @@ function renderReadout(){
     (b.epoch!=="future" ? '<button class="mine-btn'+(b.id===mineId?' active':'')+'" id="mineBtn" type="button">'+(b.id===mineId?"[x] this is my build":"[ ] set as my build")+'</button>' : '');
   var mb = document.getElementById("mineBtn");
   if(mb) mb.addEventListener("click", function(){ mineId=b.id; DEVICES[deviceId].mine=b.id; renderAll(); });
+  if(refocusMine && mb) mb.focus();
 }
 
 /* ============ SELECT ============ */
@@ -840,12 +855,17 @@ function renderShare(){
 
 /* ============ POST-CREDITS REPLAY ============ */
 var returnsEl = document.getElementById("returns");
-function stopReplay(){
+var returnsDismiss = document.getElementById("returnsDismiss");
+function stopReplay(restoreFocus){
+  var wasOpen = returnsEl.classList.contains("show");
   replayTimers.forEach(clearTimeout); replayTimers=[];
   returnsEl.classList.remove("show");
+  if(wasOpen && restoreFocus !== false){
+    document.getElementById("replayBtn").focus();
+  }
 }
 document.getElementById("replayBtn").addEventListener("click", function(){
-  stopReplay();
+  stopReplay(false);
   setStage(0,false); select("b4");
   say("SCANNING... CONTACT CONFIRMED IN THE CITY GRID.");
   replayTimers.push(setTimeout(function(){
@@ -858,9 +878,12 @@ document.getElementById("replayBtn").addEventListener("click", function(){
     glitchUntil = performance.now()+700;
   }, 7200));
   replayTimers.push(setTimeout(function(){ setStage(2); select("v95"); }, 8800));
-  replayTimers.push(setTimeout(function(){ returnsEl.classList.add("show"); }, 12400));
+  replayTimers.push(setTimeout(function(){
+    returnsEl.classList.add("show");
+    if(returnsDismiss) returnsDismiss.focus();
+  }, 12400));
 });
-returnsEl.addEventListener("click", stopReplay);
+returnsEl.addEventListener("click", function(){ stopReplay(true); });
 
 /* ============ LOG ============ */
 var log = document.getElementById("log");
@@ -873,10 +896,62 @@ function renderLog(){
   });
 }
 
-/* ============ BOOT INTRO ============ */
+/* ============ BOOT INTRO & OVERLAY FOCUS UTILITIES ============ */
 var intro = document.getElementById("intro");
+var bgEls = [document.querySelector(".win"), document.querySelector("footer")];
+var introReturnFocus = null;
 var introTimers = [];
 var introRunning = false;
+
+function getFocusable(container){
+  var sel = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  return Array.prototype.slice.call(container.querySelectorAll(sel)).filter(function(el){
+    return !el.hidden && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  });
+}
+
+function setBackgroundInert(isInert){
+  bgEls.forEach(function(el){
+    if(!el) return;
+    el.inert = isInert;
+    if(isInert) el.setAttribute("inert", "");
+    else el.removeAttribute("inert");
+  });
+}
+
+function handleOverlayKeydown(e){
+  if(!intro.classList.contains("off")){
+    if(e.key === "Escape"){
+      e.preventDefault();
+      endIntro(true);
+      return;
+    }
+    if(e.key === "Tab"){
+      var focusables = getFocusable(intro);
+      if(!focusables.length){ e.preventDefault(); return; }
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      var active = document.activeElement;
+      if(e.shiftKey){
+        if(active === first || !intro.contains(active)){
+          e.preventDefault();
+          last.focus();
+        }
+      }else{
+        if(active === last || !intro.contains(active)){
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+    return;
+  }
+  if(returnsEl.classList.contains("show") && e.key === "Escape"){
+    e.preventDefault();
+    stopReplay(true);
+  }
+}
+document.addEventListener("keydown", handleOverlayKeydown);
 var bootLines = [
   ["KERNEL INIT", "[OK]", "ok", 520],
   ["LOAD FW DATABASE: 9 CONTACTS", "[OK]", "ok", 660],
@@ -902,9 +977,13 @@ function resetIntroDOM(){
   intro.classList.remove("off");
 }
 
-function startIntro(){
+function startIntro(triggerEl){
+  introReturnFocus = triggerEl || (document.activeElement && document.activeElement !== document.body ? document.activeElement : null);
   resetIntroDOM();
   introRunning = false; /* waiting for tap */
+  setBackgroundInert(true);
+  var tap = document.getElementById("tapStart");
+  if(tap) tap.focus();
 }
 
 function runBoot(){
@@ -917,6 +996,8 @@ function runBoot(){
   beep(120, 0.25, "sawtooth", 0.05); beep(520, 0.12, "square", 0.04);
   it(function(){ flash.style.opacity = "0"; }, 140);
   document.getElementById("tapStart").style.display = "none";
+  var skipBtn = document.getElementById("skipBtn");
+  if(skipBtn) skipBtn.focus();
 
   /* logo + title */
   it(function(){ document.getElementById("introLogo").classList.add("fade-in"); beep(660,0.08); }, quick?50:350);
@@ -970,6 +1051,12 @@ function endIntro(spoken){
   introTimers = [];
   intro.classList.add("off");
   introRunning = false;
+  setBackgroundInert(false);
+  var target = (introReturnFocus && document.contains(introReturnFocus) && typeof introReturnFocus.focus === "function")
+    ? introReturnFocus
+    : document.querySelector(".win button, .win a[href]");
+  introReturnFocus = null;
+  if(target) target.focus();
   glitchUntil = performance.now()+650;
   beep(1240,0.1,"square",0.04);
   if(MUSIC.on) startMusic();
@@ -977,11 +1064,11 @@ function endIntro(spoken){
 }
 
 intro.addEventListener("click", function(e){
-  if(e.target.id==="skipBtn"){ endIntro(true); return; }
+  if(e.target.closest("#skipBtn")){ endIntro(true); return; }
   if(!introRunning) runBoot();
 });
 document.getElementById("rebootBtn").addEventListener("click", function(){
-  stopReplay(); startIntro();
+  stopReplay(false); startIntro(this);
 });
 
 /* pointer coords readout */
@@ -1028,7 +1115,7 @@ function tickStats(){
 
 function setDevice(id){
   if(id===deviceId) return;
-  stopReplay();
+  stopReplay(false);
   deviceId = id;
   var d = DEVICES[id];
   builds = d.builds; logEntries = d.logs;
