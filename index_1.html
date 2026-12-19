@@ -12,10 +12,17 @@
   --red:#FF3B4E; --red-dim:#7E1F2C; --cyan:#59E3FF; --paper:#E9E6DC;
   --mute:#7C86A3; --ok:#3FD68C; --amber:#F2B441;
 }
+body.high-contrast{
+  --ink:#05070E; --panel:#0A0E1B; --line:#8294C4; --line-bright:#B0C0EB;
+  --red:#FF7A85; --red-dim:#7E1F2C; --cyan:#6BE7FF; --paper:#FFFFFF;
+  --mute:#C4CFE8; --ok:#4CE69A; --amber:#FFD060;
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--ink);color:var(--paper);font-family:'VT323',monospace;font-size:19px;line-height:1.35}
 body{min-height:100vh}
 ::selection{background:var(--red);color:#fff}
+body.high-contrast ::selection{background:var(--red);color:#000}
+body.high-contrast::after{display:none}
 
 /* CRT scanlines over everything */
 body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:99;
@@ -39,13 +46,18 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:99;
 .btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .btn.ghost{background:transparent;border-color:var(--line-bright);color:var(--mute)}
 .btn.ghost:hover{border-color:var(--cyan);color:var(--cyan);background:transparent}
+.btn.hc-toggle{background:#0A0F1F;border-color:#8FA3D9;color:var(--paper)}
+.btn.hc-toggle:hover{border-color:var(--cyan);color:var(--cyan);background:#0A0F1F}
+body.high-contrast .btn:not(.ghost):hover{background:var(--red);color:#000}
+body.high-contrast .btn.hc-toggle{background:var(--cyan);border-color:var(--cyan);color:#000}
+body.high-contrast .btn.hc-toggle:hover{background:#fff;border-color:#fff;color:#000}
 
 /* ------- alert / voice bar ------- */
 .voicebar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:2px solid var(--line);background:#0A0F1F;font-size:1.05rem;min-height:42px}
-.voicebar .spk{color:var(--red);animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:.2}}
+.voicebar .spk{color:var(--red);animation:blink 1s steps(2) 4}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
 .voicebar b{color:var(--red)}
-.voicebar .cursor{display:inline-block;width:9px;height:16px;background:var(--paper);margin-left:2px;animation:blink .7s steps(2) infinite;vertical-align:-2px}
+.voicebar .cursor{display:inline-block;width:9px;height:16px;background:var(--paper);margin-left:2px;animation:blink .7s steps(2) 6;vertical-align:-2px}
 
 /* ------- layout ------- */
 main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
@@ -78,7 +90,8 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .pill{font-family:'VT323',monospace;font-size:.9rem;letter-spacing:.06em;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
 .pill-shipped{color:var(--ok)}
 .pill-current{color:var(--red)}
-.pill-window{color:var(--red);animation:blink 1s steps(2) infinite}
+.pill-window{color:var(--red);animation:blink 1s steps(2) 4}
+body.high-contrast .pill-window{background:var(--red);color:#000;border-color:var(--red);animation:none}
 .pill-predict{color:var(--cyan)}
 .pill-rumour{color:var(--amber)}
 .pill-mine{color:var(--ok);background:rgba(63,214,140,.12)}
@@ -112,8 +125,8 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .r-meta{font-size:.9rem;color:var(--mute)}
 .progress{margin-top:7px;height:8px;border:1px solid var(--line-bright);padding:1px}
 .progress i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--red) 0 4px,transparent 4px 6px)}
-.glitchy{animation:glitchy 5s infinite steps(1)}
-@keyframes glitchy{0%,93%{transform:none;opacity:1}94%{transform:translateX(2px);opacity:.6}95%{transform:translateX(-2px)}96%{transform:none;opacity:1}}
+.glitchy{animation:glitchy 4.5s 1 steps(1)}
+@keyframes glitchy{0%,93%{transform:none;opacity:1}94%{transform:translateX(2px);opacity:.6}95%{transform:translateX(-2px)}96%,100%{transform:none;opacity:1}}
 
 /* ------- log ------- */
 .log{max-height:240px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -130,10 +143,11 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .stat b{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(1.05rem,2.4vw,1.5rem);color:var(--paper);line-height:1.25;font-variant-numeric:tabular-nums}
 .stat b span{color:var(--red)}
 .stat .bar{margin-top:7px;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+body.high-contrast .stat .bar{background:#0A0F1F;border:1px solid var(--line-bright)}
 .stat .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--amber));transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
 @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:none}.stat{border-bottom:1px solid var(--line)}}
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:16px;flex:none}
-.eq i{width:3px;background:var(--red);animation:eqb .9s ease-in-out infinite;border-radius:2px}
+.eq i{width:3px;height:8px;background:var(--red);animation:eqb .9s ease-in-out 5;border-radius:2px}
 .eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}
 @keyframes eqb{0%,100%{height:4px}50%{height:15px}}
 .coords{position:absolute;left:10px;bottom:10px;font-size:.95rem;color:var(--mute);background:rgba(10,15,31,.8);border:1px solid var(--line);padding:2px 9px;z-index:5;backdrop-filter:blur(5px);border-radius:6px}
@@ -165,7 +179,7 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .intro-title span{color:var(--red)}
 .intro-sub{color:var(--mute);font-size:1.08rem;margin-top:10px;opacity:0}
 .fade-in{opacity:1 !important;transition:opacity .45s}
-.tapstart{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--paper);animation:blink 1s steps(2) infinite;margin-top:28px;cursor:pointer}
+.tapstart{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--paper);animation:blink 1s steps(2) 4;margin-top:28px;cursor:pointer}
 .bootlog{margin:20px auto 0;text-align:left;width:min(460px,86vw);font-size:1.05rem;color:#A9B2CC;min-height:186px}
 .bootlog div{display:flex;justify-content:space-between;gap:12px}
 .bootlog .ok{color:var(--ok)}
@@ -174,7 +188,7 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 .bootbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 9px)}
 .sighting{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:#000;text-align:center;padding:20px}
 .sighting.show{display:flex}
-.sighting h2{font-family:'Press Start 2P',monospace;font-size:clamp(.78rem,3.2vw,1.35rem);color:var(--red);animation:blink .45s steps(2) infinite;line-height:1.9}
+.sighting h2{font-family:'Press Start 2P',monospace;font-size:clamp(.78rem,3.2vw,1.35rem);color:var(--red);animation:blink .45s steps(2) 10;line-height:1.9}
 .sighting p{color:var(--paper);font-size:1.2rem}
 .skip{position:absolute;right:14px;bottom:12px;font-family:'Press Start 2P',monospace;font-size:.48rem;color:var(--mute);background:#000;border:2px solid var(--line);padding:8px 10px;cursor:pointer;z-index:210}
 .skip:hover{color:var(--paper);border-color:var(--line-bright)}
@@ -182,7 +196,7 @@ main{display:grid;grid-template-columns:1.08fr .92fr;gap:0}
 
 footer{max-width:1240px;margin:0 auto;padding:0 18px 34px;font-size:.95rem;color:var(--mute);text-align:center;line-height:1.6}
 footer b{color:var(--red)}
-@media (prefers-reduced-motion: reduce){.voicebar .spk,.voicebar .cursor,.pill-window,.glitchy{animation:none}}
+@media (prefers-reduced-motion: reduce){.crt-flash{display:none}.voicebar .spk,.voicebar .cursor,.pill-window,.glitchy{animation:none}.stat .bar i{transition:none}}
 </style>
 </head>
 <body>
@@ -210,6 +224,7 @@ footer b{color:var(--red)}
     <h1>TRACKER<span>.EXE</span></h1>
     <span class="sub" id="subLine">ONE UI 9 BETA // SM-S948B // 🇬🇧 UK</span>
     <div class="spacer"></div>
+    <button class="btn ghost hc-toggle" id="hcBtn" type="button" aria-pressed="false">&#9680; HIGH CONTRAST</button>
     <button class="btn ghost" id="musicBtn">♪ MUSIC: ON</button>
     <button class="btn ghost" id="rebootBtn">&#8635; INTRO</button>
     <button class="btn ghost" id="replayBtn">▶ REPLAY POST-CREDITS</button>
@@ -459,7 +474,41 @@ var mineId = "b4";
 var stage = 0;               // 0 city, 1 orbit, 2 deep space
 var glitchUntil = 0;
 var replayTimers = [];
-var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var reduceMotionMQ = matchMedia("(prefers-reduced-motion: reduce)");
+var reduceMotion = reduceMotionMQ.matches;
+
+/* ============ HIGH-CONTRAST TOGGLE (WCAG G174) ============ */
+var HC_KEY = "tracker_hc";
+var hcBtn = document.getElementById("hcBtn");
+var contrastMQ = matchMedia("(prefers-contrast: more)");
+function applyHighContrast(on, persist){
+  document.body.classList.toggle("high-contrast", !!on);
+  if(hcBtn) hcBtn.setAttribute("aria-pressed", String(!!on));
+  if(persist){
+    try{ localStorage.setItem(HC_KEY, on ? "1" : "0"); }catch(e){}
+  }
+}
+(function initHighContrast(){
+  var saved = null;
+  try{ saved = localStorage.getItem(HC_KEY); }catch(e){}
+  if(saved === "1" || saved === "0"){
+    applyHighContrast(saved === "1", false);
+  } else {
+    applyHighContrast(contrastMQ.matches, false);
+  }
+  if(hcBtn){
+    hcBtn.addEventListener("click", function(){
+      applyHighContrast(!document.body.classList.contains("high-contrast"), true);
+    });
+  }
+  if(contrastMQ.addEventListener){
+    contrastMQ.addEventListener("change", function(e){
+      var pref = null;
+      try{ pref = localStorage.getItem(HC_KEY); }catch(err){}
+      if(pref === null) applyHighContrast(e.matches, false);
+    });
+  }
+})();
 
 /* ============ PIXEL MASK SPRITE (titlebar + intro) ============ */
 function drawMask(c){
@@ -612,10 +661,10 @@ function drawCity(t){
   bx.fillStyle="#25305A"; bx.fillRect(0,50,BW,1); bx.fillRect(96,0,1,BH);
 }
 
-function drawOrbit(t){
+function drawOrbit(t, staticFrame){
   bx.fillStyle="#000208"; bx.fillRect(0,0,BW,BH);
   stars.forEach(function(s,i){ if(i%2) return;
-    bx.fillStyle = s[2]>0.7 && Math.sin(t*2+i)>0 ? "#8FA0C9" : "#3D4A78";
+    bx.fillStyle = s[2]>0.7 && (staticFrame || Math.sin(t*2+i)>0) ? "#8FA0C9" : "#3D4A78";
     bx.fillRect(s[0],s[1],1,1); });
   /* pixel earth */
   var ex=58, ey=66, er=30;
@@ -627,7 +676,7 @@ function drawOrbit(t){
     bx.fillRect(ex+xx, ey+yy, 1, 1);
   }
   /* home blink — the city you were just looking at */
-  if(Math.sin(t*4)>0){ bx.fillStyle="#FF3B4E"; bx.fillRect(ex-8,ey-10,2,2); }
+  if(staticFrame || Math.sin(t*4)>0){ bx.fillStyle="#FF3B4E"; bx.fillRect(ex-8,ey-10,2,2); }
   /* dashed orbit ring */
   for(var a=0;a<64;a++){ if(a%2) continue;
     var ang=a/64*Math.PI*2;
@@ -636,10 +685,10 @@ function drawOrbit(t){
   }
 }
 
-function drawSpace(t){
+function drawSpace(t, staticFrame){
   bx.fillStyle="#000005"; bx.fillRect(0,0,BW,BH);
   stars.forEach(function(s,i){
-    bx.fillStyle = s[2]>0.85 && Math.sin(t*3+i)>0 ? "#C9D0E6" : s[2]>0.5 ? "#3D4A78" : "#1B2340";
+    bx.fillStyle = s[2]>0.85 && (staticFrame || Math.sin(t*3+i)>0) ? "#C9D0E6" : s[2]>0.5 ? "#3D4A78" : "#1B2340";
     bx.fillRect(s[0],s[1],1,1); });
   /* tiny earth, bottom-left */
   var ex=22, ey=104, er=7;
@@ -652,35 +701,40 @@ function drawSpace(t){
   bx.fillStyle="#7C86A3"; bx.fillRect(44,88,3,3); bx.fillStyle="#5A6382"; bx.fillRect(45,89,1,1);
   /* faint trajectory dots from earth toward the anomaly */
   for(var d=0; d<9; d++){
-    if((Math.floor(t*6)+d)%3===0) continue;
+    if(!staticFrame && (Math.floor(t*6)+d)%3===0) continue;
     bx.fillStyle="#26304F";
     bx.fillRect(Math.floor(ex+ (142-ex)*(d+1)/10), Math.floor(ey + (32-ey)*(d+1)/10), 1,1);
   }
 }
 
 /* pin: 5px spider-mask sprite */
-function drawPin(x,y,color,pulse,t,dashed){
+function drawPin(x,y,color,pulse,t,dashed,staticFrame){
   bx.fillStyle=color;
   bx.fillRect(x-2,y-2,5,4); bx.fillRect(x-1,y+2,3,1); bx.fillRect(x,y+3,1,1);
   bx.fillStyle="#E9E6DC"; bx.fillRect(x-1,y-1,1,1); bx.fillRect(x+1,y-1,1,1);
   if(pulse){
-    var r = 5+Math.floor((Math.sin(t*4)+1)*2);
+    var r = staticFrame ? 7 : 5+Math.floor((Math.sin(t*4)+1)*2);
     bx.fillStyle=color;
     for(var a=0;a<24;a++){ if(dashed && a%2) continue;
       bx.fillRect(Math.floor(x+Math.cos(a/24*6.283)*r), Math.floor(y+Math.sin(a/24*6.283)*r),1,1); }
   }
 }
 
-function render(now){
+var MAP_ANIM_MS = 5000;
+var mapAnimUntil = 0;
+var mapRafId = null;
+var stageAt = 0;
+
+function renderFrame(now, staticFrame){
   var t = now/1000;
-  if(stage===0) drawCity(t); else if(stage===1) drawOrbit(t); else drawSpace(t);
+  if(stage===0) drawCity(t); else if(stage===1) drawOrbit(t, staticFrame); else drawSpace(t, staticFrame);
 
   /* pins for this stage */
   builds.forEach(function(b){
     if(b.stage!==stage) return;
     var col = b.epoch==="past" ? "#59E3FF" : b.epoch==="present" ? "#FF3B4E" : b.id==="v95" ? "#F2B441" : "#7FAAE8";
     var sel = b.id===selectedId;
-    drawPin(b.px[0], b.px[1], col, sel || b.id==="b4" || b.id==="b5" || b.id==="v95", t, b.epoch==="future");
+    drawPin(b.px[0], b.px[1], col, sel || b.id==="b4" || b.id==="b5" || b.id==="v95", t, b.epoch==="future", staticFrame);
     if(sel){ /* target brackets */
       bx.fillStyle="#FF3B4E";
       [[-9,-9],[9,-9],[-9,9],[9,9]].forEach(function(o){
@@ -694,7 +748,7 @@ function render(now){
 
   /* scale up, chunky — with a smooth zoom-settle on stage change */
   ctx.clearRect(0,0,cvs.width,cvs.height);
-  var zk = Math.min(1,(now-stageAt)/480);
+  var zk = (staticFrame || reduceMotion) ? 1 : Math.min(1,(now-stageAt)/480);
   var ze = 1-Math.pow(1-zk,3);
   var sc = 1+(1-ze)*0.32;
   var dw = cvs.width*sc, dh = cvs.height*sc;
@@ -715,7 +769,7 @@ function render(now){
   });
 
   /* glitch pass */
-  if(now < glitchUntil && !reduceMotion){
+  if(now < glitchUntil && !reduceMotion && !staticFrame){
     for(var g=0; g<10; g++){
       var sy = Math.floor(Math.random()*cvs.height);
       var sh = 4+Math.floor(Math.random()*14);
@@ -726,20 +780,50 @@ function render(now){
     ctx.fillRect(0, Math.random()*cvs.height, cvs.width, 3+Math.random()*10);
     if(Math.random()>0.6){ ctx.fillStyle="rgba(233,230,220,.06)"; ctx.fillRect(0,0,cvs.width,cvs.height); }
   }
-  requestAnimationFrame(render);
 }
-requestAnimationFrame(render);
 
-var stageAt = 0;
+function render(now){
+  mapRafId = null;
+  if(reduceMotion || now >= mapAnimUntil){
+    renderFrame(now, true);
+    return;
+  }
+  renderFrame(now, false);
+  mapRafId = requestAnimationFrame(render);
+}
+
+function wakeMap(durationMs){
+  if(reduceMotion){
+    if(mapRafId){ cancelAnimationFrame(mapRafId); mapRafId = null; }
+    mapAnimUntil = 0;
+    renderFrame(performance.now(), true);
+    return;
+  }
+  mapAnimUntil = performance.now() + (durationMs || MAP_ANIM_MS);
+  if(!mapRafId) mapRafId = requestAnimationFrame(render);
+}
+
+if(reduceMotionMQ.addEventListener){
+  reduceMotionMQ.addEventListener("change", function(e){
+    reduceMotion = e.matches;
+    wakeMap();
+  });
+}
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(function(){ if(reduceMotion || !mapRafId) renderFrame(performance.now(), true); });
+}
+wakeMap();
+
 /* ============ STAGE / ZOOM ============ */
 function setStage(s, withGlitch){
   if(s===stage) return;
   stage = s;
-  stageAt = performance.now();
-  if(withGlitch!==false) glitchUntil = performance.now()+520;
+  stageAt = reduceMotion ? 0 : performance.now();
+  if(withGlitch!==false && !reduceMotion) glitchUntil = performance.now()+520;
   document.querySelectorAll(".zoom-ctl button").forEach(function(z){
     z.classList.toggle("on", Number(z.dataset.stage)===s);
   });
+  wakeMap();
 }
 document.querySelectorAll(".zoom-ctl button").forEach(function(z){
   z.addEventListener("click", function(){ stopReplay(); setStage(Number(z.dataset.stage)); });
@@ -815,7 +899,7 @@ function renderReadout(){
     '<p class="ro-notes">'+b.notes+'</p>'+
     (b.epoch!=="future" ? '<button class="mine-btn'+(b.id===mineId?' active':'')+'" id="mineBtn" type="button">'+(b.id===mineId?"[x] this is my build":"[ ] set as my build")+'</button>' : '');
   var mb = document.getElementById("mineBtn");
-  if(mb) mb.addEventListener("click", function(){ mineId=b.id; DEVICES[deviceId].mine=b.id; renderAll(); });
+  if(mb) mb.addEventListener("click", function(){ mineId=b.id; DEVICES[deviceId].mine=b.id; renderAll(); wakeMap(); });
 }
 
 /* ============ SELECT ============ */
@@ -823,6 +907,7 @@ function select(id){
   selectedId = id;
   var b = builds.find(function(x){return x.id===id;});
   setStage(b.stage);
+  wakeMap();
   var lines = {
     b4:"CONTACT LOCKED. BETA 4 — S948BXXU4BZG4. THIS IS YOUR CURRENT POSITION.",
     b5:"NEW SIGHTING PREDICTED. BETA 5 IN LOW ORBIT. WINDOW OPEN: 10 TO 15 AUG.",
@@ -850,12 +935,14 @@ document.getElementById("replayBtn").addEventListener("click", function(){
   say("SCANNING... CONTACT CONFIRMED IN THE CITY GRID.");
   replayTimers.push(setTimeout(function(){
     say("...WAIT. NEW SIGHTING DETECTED. RECALIBRATING.");
-    glitchUntil = performance.now()+700;
+    if(!reduceMotion) glitchUntil = performance.now()+700;
+    wakeMap();
   }, 2600));
   replayTimers.push(setTimeout(function(){ setStage(1); select("b5"); }, 4200));
   replayTimers.push(setTimeout(function(){
     say("SIGNAL STILL MOVING. ZOOMING OUT. KEEP ZOOMING OUT.");
-    glitchUntil = performance.now()+700;
+    if(!reduceMotion) glitchUntil = performance.now()+700;
+    wakeMap();
   }, 7200));
   replayTimers.push(setTimeout(function(){ setStage(2); select("v95"); }, 8800));
   replayTimers.push(setTimeout(function(){ returnsEl.classList.add("show"); }, 12400));
@@ -913,9 +1000,11 @@ function runBoot(){
   var quick = reduceMotion;
   /* CRT power-on flash */
   var flash = document.getElementById("crtFlash");
-  flash.style.opacity = "0.9";
+  if(!reduceMotion){
+    flash.style.opacity = "0.9";
+    it(function(){ flash.style.opacity = "0"; }, 140);
+  }
   beep(120, 0.25, "sawtooth", 0.05); beep(520, 0.12, "square", 0.04);
-  it(function(){ flash.style.opacity = "0"; }, 140);
   document.getElementById("tapStart").style.display = "none";
 
   /* logo + title */
@@ -958,7 +1047,7 @@ function runBoot(){
     [0,260,520,780,1040].forEach(function(o,i){
       it(function(){ beep(i%2?620:930, 0.16, "square", 0.06); }, o);
     });
-    glitchUntil = performance.now()+400;
+    if(!reduceMotion) glitchUntil = performance.now()+400;
   }, alertAt);
 
   /* dissolve into the app */
@@ -970,7 +1059,8 @@ function endIntro(spoken){
   introTimers = [];
   intro.classList.add("off");
   introRunning = false;
-  glitchUntil = performance.now()+650;
+  if(!reduceMotion) glitchUntil = performance.now()+650;
+  wakeMap();
   beep(1240,0.1,"square",0.04);
   if(MUSIC.on) startMusic();
   if(spoken!==false) say("TRACKER ONLINE. CONTACT LOCKED: BETA 4 — S948BXXU4BZG4. NEXT INBOUND: BETA 5.");
